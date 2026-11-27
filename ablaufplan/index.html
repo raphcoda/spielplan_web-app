@@ -446,6 +446,10 @@
   .prod-dd-search input:focus{ outline:none; border-color:var(--field-focus); background:var(--surface); }
   .prod-dd-search-x{ position:absolute; right:4px; width:26px; height:26px; border:none; background:none; color:var(--text-dim); font-size:12px; cursor:pointer; }
   .prod-dd-nohit{ padding:8px 9px; font-size:14px; color:var(--text-dim); }
+  /* Vorschläge aus einem Link ?name=… (seit v264) */
+  .prod-dd-sugg{ margin:0 0 6px; padding:2px 0 6px; border-bottom:1px dashed var(--line); }
+  .prod-dd-sugg-h{ font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--ka); padding:4px 9px 2px; }
+  .prod-dd-sugg-for{ font-size:12px; color:var(--text-dim); padding:0 9px 4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .prod-dd-option{
     text-align:left;
     font: inherit;
@@ -2208,7 +2212,7 @@
     <li>Lädt die Produktion als ZIP herunter: DOKU (Bühne, Tonregie, Technik) als PDF, Bühnenpläne, Fotos und im Ordner „Dokumente“ alle Dateien aus DOC bei Tonregie und Technik – entpackt ein Ordner „Dokumentation_Produktion_Datum“.</li>
     <li><b>Desktop:</b> Download-Knopf oben rechts. <b>Handy:</b> Menü ☰ → „Download Doku“.</li>
   </ul>
-  <p class="info-ver"><span id="infoVer">v_ton_ap_gh_a_161126_1009</span><span class="info-brand">TON UND BILD · OPERNHAUS ZÜRICH</span></p>
+  <p class="info-ver"><span id="infoVer">v_ton_ap_gh_a_261126_1804</span><span class="info-brand">TON UND BILD · OPERNHAUS ZÜRICH</span></p>
 </div></div>
 <div id="printAsk" hidden><div class="info-panel print-ask" role="dialog" aria-modal="true" aria-labelledby="printAskTitle">
   <h3 id="printAskTitle">Drucken</h3>
@@ -2912,6 +2916,7 @@
     bpPopOpen = false; bpConfirm = false;
     if(window.closeFotoDlg) closeFotoDlg();
     currentProdId = id || null;
+    linkSuggest = null;
     cues = (currentProdId && cuesByProd[currentProdId]) || [];
     if(currentProdId && !cuesByProd[currentProdId]) cuesByProd[currentProdId] = cues;
     saveCurrentProd();
@@ -3459,6 +3464,12 @@
           '</span>' +
           '<button type="button" class="pdb-btn pdb-new" data-action="prod-new-start">+ NEU</button>' +
         '</div>' +
+        (linkSuggest && linkSuggest.list.length ? '<div class="prod-dd-sugg"><div class="prod-dd-sugg-h">Vorschlag</div>' +
+          '<div class="prod-dd-sugg-for">zum Link „' + esc(linkSuggest.name) + '“</div>' +
+          linkSuggest.list.map(function(p){
+            return '<div class="prod-dd-row' + (p.archived ? ' archived' : '') + '"><button type="button" class="prod-dd-option' + (p.id === currentProdId ? ' selected' : '') + '" data-action="prod-select" data-id="' + esc(p.id) + '" role="option">' +
+              '<span class="prod-dd-name">' + esc(p.name) + '</span>' + prodDatesHtml(p) + '</button></div>';
+          }).join("") + '</div>' : '') +
         (prodSearchOpen || prodFilter ?
         '<div class="prod-dd-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg>' +
           '<input type="search" id="prodSearchInput" placeholder="Produktion suchen…" autocomplete="off" spellcheck="false" value="' + esc(prodFilter) + '">' +
@@ -3541,11 +3552,12 @@
     }
   }
   var prodFilter = "", prodFilterFocus = false, prodSearchOpen = false;
+  var linkSuggest = null;   // { name, list } – Vorschläge aus ?name=… (seit v264), bis das Menü zugeht
   var prodSort = "dat"; try{ if(localStorage.getItem("buehnenablauf.prodSort.v1") === "az") prodSort = "az"; }catch(e){}
 
   function toggleProdPicker(){
     prodPickerOpen = !prodPickerOpen;
-    prodFilter = ""; prodFilterFocus = false; prodSearchOpen = false;
+    prodFilter = ""; prodFilterFocus = false; prodSearchOpen = false; linkSuggest = null;
     if(prodPickerOpen && artPickerOpen){ artPickerOpen = false; renderArtPicker(); }
     if(!prodPickerOpen){
       addingProduction = false;
@@ -3562,7 +3574,7 @@
     renamingProdId = null;
     deletingProdId = null;
     deleteStage = "choose";
-    prodFilter = ""; prodFilterFocus = false;
+    prodFilter = ""; prodFilterFocus = false; linkSuggest = null;
     renderProdPicker();
   }
   function startAddProduction(){
@@ -3660,8 +3672,56 @@
     renderProdPicker();
   }
 
+  // ---- Produktion per Link öffnen (seit v264, Wunsch aus dem Tonplan) ----
+  // …/ablaufplan/?prod=<ID>  → diese Produktion wählen (Bühnenplan nicht automatisch öffnen)
+  // …/ablaufplan/?name=<Titel> → Ähnlichkeit 1 = direkt öffnen, sonst Dropdown mit „Vorschlag“ (≥ 0,5) + vorbelegter Suche
+  // prod gültig hat Vorrang; danach werden die Parameter aus der Adresszeile entfernt.
+  // apNorm/apScore identisch im Tonplan – nicht abändern.
+  function apNorm(s) {
+    s = String(s || '').toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').normalize('NFD').replace(/[̀-ͯ]/g, '');
+    const m = s.match(/(\d{2,4})\s*[-\/]\s*(\d{2,4})|\b(\d{2,4})\b/); let season = null;
+    if (m) { const y = +(m[1] || m[3]); season = y % 100; s = s.replace(m[0], ' '); }
+    s = s.replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(w => w && !['die','der','das','the','la','le','il','lo','l','i','les','el'].includes(w)).join(' ');
+    return { base: s.trim(), season };
+  }
+  function apScore(a, b) {
+    const A = apNorm(a), B = apNorm(b); if (!A.base || !B.base) return 0;
+    let sc;
+    if (A.base === B.base) sc = 1;
+    else if (A.base.includes(B.base) || B.base.includes(A.base)) sc = 0.85;
+    else { const ta = new Set(A.base.split(' ')), tb = new Set(B.base.split(' ')); const inter = [...ta].filter(t => tb.has(t)).length; sc = inter / Math.max(ta.size, tb.size) * 0.8; }
+    if (sc > 0 && A.season != null && B.season != null) sc += A.season === B.season ? 0.1 : -0.05;
+    return sc;
+  }
+  var linkReq = (function(){
+    try{
+      var q = new URLSearchParams(location.search), prod = q.get("prod"), name = q.get("name");
+      if(!prod && !name) return null;
+      q.delete("prod"); q.delete("name");
+      var rest = q.toString();
+      try{ history.replaceState(history.state, "", location.pathname + (rest ? "?" + rest : "") + location.hash); }catch(e){}
+      return { prod: prod || "", name: (name || "").trim() };
+    }catch(e){ return null; }
+  })();
+  function applyLinkReq(r){
+    if(!r) return;
+    if(r.prod && productions.some(function(p){ return p.id === r.prod; })){ selectProduction(r.prod); return; }
+    if(!r.name) return;   // ID unbekannt und kein Name: normale Startseite
+    var scored = productions.map(function(p){ return { p: p, sc: apScore(r.name, p.name) }; })
+      .sort(function(a, b){ return b.sc - a.sc; });
+    var exact = scored.filter(function(x){ return x.sc >= 1; });
+    if(exact.length === 1 || (exact.length > 1 && exact[0].sc > exact[1].sc)){ selectProduction(exact[0].p.id); return; }
+    var sugg = scored.filter(function(x){ return x.sc >= 0.5; }).slice(0, 5).map(function(x){ return x.p; });
+    if(artPickerOpen){ artPickerOpen = false; renderArtPicker(); }
+    prodPickerOpen = true; addingProduction = false; renamingProdId = null; deletingProdId = null;
+    prodSearchOpen = true; prodFilter = r.name; prodFilterFocus = false;
+    linkSuggest = sugg.length ? { name: r.name, list: sugg } : null;
+    renderProdPicker();
+  }
+
   function initFirebaseSync(){
     fbChan("prods").last = flatProds(productions); // Ausgangsstand = lokaler Stand
+    if(!fbEnabled && linkReq){ var lr0 = linkReq; linkReq = null; setTimeout(function(){ applyLinkReq(lr0); }, 0); }   // ohne Firebase: lokale Liste
     if(!fbEnabled){
       // Datenbank eingerichtet, aber Firebase nicht geladen (kein Netz beim Öffnen): nur lokal
       if(fbConfigured && !(window.claude && typeof window.claude.use === "function")){
@@ -3681,6 +3741,7 @@
       productions = prodsFromVal(val);
       fbChan("prods").last = flatProds(productions);
       try{ localStorage.setItem(PRODUCTIONS_KEY, JSON.stringify(productions)); }catch(e){}
+      if(linkReq){ var lr = linkReq; linkReq = null; setTimeout(function(){ applyLinkReq(lr); }, 0); }   // Link erst mit dem ersten Server-Stand auswerten
       if(currentProdId && !currentProd()){
         // die geöffnete Produktion wurde auf einem anderen Gerät gelöscht
         if(lockDlg) closeLockDlg();
