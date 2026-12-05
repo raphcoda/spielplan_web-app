@@ -4165,16 +4165,25 @@ function openKalender() {
         ev.preventDefault();          // verhindert, dass eine Auswahl beginnt
         startX = ev.clientX; startY = ev.clientY;
         slStart = hs.scrollLeft; stStart = modalEl.scrollTop;
-        // In der Jahresansicht wird stattdessen ein Zeitraum aufgezogen
-        auswahl = !window.kalZoom;
+        // Zeitraum aufziehen nur auf der Monats-/Wochenleiste (seit 05.12.2026);
+        // im Terminfeld verschiebt Ziehen die Ansicht, wie im Tagesplan
+        auswahl = kalAufLeiste(ev.clientX, ev.clientY);
       });
+      // Mauszeiger: Kreuz auf der Leiste (Zeitraum), Hand im Terminfeld (verschieben)
+      hs.addEventListener("mousemove", function(ev) {
+        if (zieht) return;
+        var c = kalAufLeiste(ev.clientX, ev.clientY) ? "crosshair" : "grab";
+        if (hs.style.cursor !== c) hs.style.cursor = c;
+      });
+      hs.addEventListener("mouseleave", function() { hs.style.cursor = ""; });
       kalEinmal(document, "mousemove", "ziehMove", function(ev) {
         if (!zieht) return;
         var dx = ev.clientX - startX, dy = ev.clientY - startY;
         if (!bewegt && (Math.abs(dx) > 4 || Math.abs(dy) > 4)) {
           bewegt = true;
           kalPopSchliessen();          // beim Verschieben stoert das Popup
-          document.body.style.cursor = "grabbing";
+          document.body.style.cursor = auswahl ? "crosshair" : "grabbing";
+          hs.style.cursor = auswahl ? "crosshair" : "grabbing";
           // Textauswahl waehrend des Ziehens unterbinden
           document.body.style.webkitUserSelect = "none";
           document.body.style.userSelect = "none";
@@ -4242,6 +4251,7 @@ function openKalender() {
         if (!zieht) return;
         zieht = false;
         document.body.style.cursor = "";
+        hs.style.cursor = "";
         document.body.style.webkitUserSelect = "";
         document.body.style.userSelect = "";
         var rct = document.getElementById("kal-auswahl");
@@ -4691,6 +4701,13 @@ function kalCtxSchliessen() {
 }
 
 // Zoomt auf den mit der Maus aufgezogenen Zeitraum (nur Jahresansicht, Desktop)
+// Liegt der Punkt auf der Monats-/Wochenleiste des Gantt (rechts der Titelspalte)?
+function kalAufLeiste(x, y) {
+  var mr = document.getElementById("kal-monthrow"), lc = document.getElementById("kal-labelcol");
+  if (!mr) return false;
+  var r = mr.getBoundingClientRect(), lr = lc ? lc.getBoundingClientRect().right : r.left;
+  return y >= r.top && y <= r.bottom && x > lr;
+}
 function kalBereichZoom(x1, x2) {
   var scale = document.getElementById("kal-scale");
   var hs = document.getElementById("kal-hscroll");
@@ -5328,8 +5345,8 @@ filterAktuell();
       <p style="margin-top:10px">Einträge und Anhänge von Notizen, Logbuch und Ton-Doku liegen verschlüsselt bei Firebase/Google (Server Belgien), nur temporär und jederzeit löschbar – nicht im Code auf GitHub. Die Kontakt-Datenbank liegt passwortgeschützt auf Google Drive und wird nach Passworteingabe lokal auf dem Gerät gespeichert. Bei Passwortänderung oder Geräte-/Browserwechsel braucht es eine neue Freigabe. Alle Übertragungen sind TLS-verschlüsselt.</p>
       <p style="margin-top:22px;margin-bottom:2px"><strong style="color:#7fcfcf;font-weight:500;letter-spacing:0.04em">Quellen</strong></p>
       <p style="margin-top:4px">Die Daten basieren auf den Spielplanunterlagen der Technischen Direktion, des KBB und der Website des Opernhauses. Kurzfristige Änderungen sind evtl. noch nicht berücksichtigt, werden aber kontinuierlich aktualisiert. Diese WebApp ist als Hilfsmittel für den Produktionsalltag gedacht. Für die Richtigkeit, Vollständigkeit und Aktualität der Inhalte wird keine Gewähr übernommen.</p>
-      <p style="margin-top:20px">Feedback &amp; Support: <a href="mailto:Raphael.Paciorek@opernhaus.ch?subject=SPiELPLAN_iNFO_OHZ v_ton_sp_gh_a_051226_1138" style="color:inherit;text-decoration:underline">Raphael.Paciorek@opernhaus.ch</a></p>
-      <p style="color:#888;margin-top:8px">v_ton_sp_gh_a_051226_1138</p>
+      <p style="margin-top:20px">Feedback &amp; Support: <a href="mailto:Raphael.Paciorek@opernhaus.ch?subject=SPiELPLAN_iNFO_OHZ v_ton_sp_gh_a_051226_1227" style="color:inherit;text-decoration:underline">Raphael.Paciorek@opernhaus.ch</a></p>
+      <p style="color:#888;margin-top:8px">v_ton_sp_gh_a_051226_1227</p>
       <p class="pb-stand-rm" style="color:#888;margin-top:2px">PB aktual. 03.12.2026 (KW50-51)</p>
       </div>
   </div>
