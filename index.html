@@ -3225,7 +3225,7 @@ function openKalender() {
   // sodass horizontal ueber das ganze Jahr gescrollt werden kann
   START = new Date(SEASON_START); END = new Date(SEASON_END);
   var TOTAL = (END - START) / 86400000;
-  var katcolor = {Oper:"#63f0f0", Ballett:"#f0a050", Konzert:"#a06cd5", Extra:"#6ce0a0", Event:"#e8e8e8", Labor:"#4a90d9"};
+  var katcolor = {Oper:"#63f0f0", Ballett:"#5aaef5", Konzert:"#a06cd5", Extra:"#6ce0a0", Event:"#e8e8e8", Labor:"#4a90d9"};
   function pd(s){ return new Date(s); }
   function xpct(d){ return (pd(d) - START) / 86400000 / TOTAL * 100; }
   function wpct(a,b){ return Math.max(0.6, (pd(b) - pd(a)) / 86400000 / TOTAL * 100); }
@@ -3707,7 +3707,7 @@ function openKalender() {
   }
   var legend = "<div style='position:relative;display:flex;gap:6px;flex-wrap:nowrap;align-items:flex-end;margin-top:" + (deskKal ? 19 : 13) + "px;font-size:" + (deskKal ? 14 : 12) + "px;padding-right:" + (deskKal ? 56 : 0) + "px'>"
     + kalChip("Oper","Oper","#63f0f0")
-    + kalChip("Ballett","Bal","#f0a050")
+    + kalChip("Ballett","Bal","#5aaef5")
     + kalChip("Konzert","Kzt","#a06cd5")
     + kalChip("Extra","SF","#6ce0a0")
     + kalChip("Event","Evt","#e8e8e8") + kalExtChip()
@@ -3745,7 +3745,7 @@ function openKalender() {
         return "<span " + (aktiv ? "" : "onclick='kalUebToggle()' ") + "title='" + titel + "' style='cursor:" + (aktiv ? "default" : "pointer") + ";flex-shrink:0;border:1px solid #2a7a7a;border-radius:3px;background:#0d2020;margin-left:" + ml + ";padding:3px 9px;font-size:13px;font-weight:bold;letter-spacing:0.04em;line-height:1.2;color:#63f0f0;" + (aktiv ? "" : "opacity:0.55;") + "'>" + label + "</span>";
       };
       // HEUTE-Pille (seit 25.11.2026) zwischen Namensfiltern und GANTT, in beiden Ansichten
-      var b = "<span id='kal-heute-btn' onclick='kalHeuteKnopf()' title='" + (an ? "Tagesplan: zu heute springen" : "Gantt: Heute-Linie nach links") + "' style='cursor:pointer;flex-shrink:0;margin-left:clamp(14px, calc((100vw - 1450px) / 2), 60px);font-size:13px;font-weight:bold;letter-spacing:0.04em;padding:3px 11px;border-radius:12px;border:1px solid #4a90d9;color:#4a90d9;background:transparent;line-height:1.2;visibility:hidden'>HEUTE</span>"
+      var b = "<span id='kal-heute-btn' onclick='kalHeuteKnopf()' title='" + (an ? "Tagesplan: zu heute springen" : "Gantt: Heute-Linie nach links") + "' style='cursor:pointer;flex-shrink:0;margin-left:calc(clamp(14px, calc((100vw - 1450px) / 2), 60px) + 3.5px);margin-right:3.5px;font-size:12px;font-weight:bold;letter-spacing:0.04em;padding:2px 9px;border-radius:11px;border:1px solid #d6935a;color:#d6935a;background:transparent;line-height:1.2;visibility:hidden'>HEUTE</span>"
             + ansKn("GANTT", !an, "Gantt-Diagramm: Zeiträume und Termine je Produktion", "clamp(14px, calc((100vw - 1450px) / 2), 60px)")   // HEUTE genau mittig zwischen Le und GANTT
             + ansKn("TAGESPLAN", an, "Tagesplan: Tage mit Uhrzeiten", "8px");
       // Gantt: Lupe rechts neben TAGESPLAN, oeffnet die Suche ueber der Titelspalte
@@ -3772,10 +3772,10 @@ function openKalender() {
         // Zoom-Angabe nur, wenn das Fenster breit genug ist
         + ((window.innerWidth || 0) >= 1450 && !window.kalUebSuchOffen ? "<span style='margin-left:10px;font-size:13px;color:#aaa;white-space:nowrap;flex-shrink:0;width:70px'>" + ["10 Tage", "4 Wochen", "3 Monate"][zi] + "</span>" : "")
         // Ein Datumsfeld wie in der Spielplanansicht, orangenes X loescht es wieder
-        + "<input type='date' id='kal-ueb-datum' min='" + kalUebSz().vonIso + "' max='" + kalUebSz().bisIso + "' value='" + (window.kalUebDatum || "") + "' onchange='kalUebDatumSetzen(this.value)' style='margin-left:6px;flex-shrink:0;height:30px;font-size:16px;padding:0 11px'>"
+        + "<input type='date' id='kal-ueb-datum' min='" + kalUebSz().vonIso + "' max='" + kalUebSz().bisIso + "' value='" + (window.kalUebDatum || "") + "' onchange='kalUebNachWahl(this, kalUebDatumSetzen)' style='margin-left:6px;flex-shrink:0;height:30px;font-size:16px;padding:0 11px'>"
         + (window.kalUebDatum ? "<button onclick=\"kalUebDatumSetzen('')\" title='Datum löschen' style='background:none;border:none;color:#f0a050;cursor:pointer;font-size:18px;font-weight:500;padding:0;margin-left:8px;flex-shrink:0'>X</button>" : "")
         // Auswahl einer Produktion (Oper/Ballett, Premiere/WA der Saison), orangenes X hebt sie auf
-        + "<select id='kal-ueb-prod' onchange='kalUebProdSetzen(this.value)' title='Nur eine Produktion anzeigen' style='margin-left:12px;flex-shrink:1;min-width:70px;max-width:200px;background:#181818;border:1px solid #333;color:" + (window.kalUebProd ? "#f0a050" : "#e8e8e8") + ";height:30px;box-sizing:border-box;padding:0 8px;font-size:16px;font-weight:500;border-radius:4px;outline:none;color-scheme:dark'>"
+        + "<select id='kal-ueb-prod' onchange='kalUebNachWahl(this, kalUebProdSetzen)' title='Nur eine Produktion anzeigen' style='margin-left:12px;flex-shrink:1;min-width:70px;max-width:200px;background:#181818;border:1px solid #333;color:" + (window.kalUebProd ? "#f0a050" : "#e8e8e8") + ";height:30px;box-sizing:border-box;padding:0 8px;font-size:16px;font-weight:500;border-radius:4px;outline:none;color-scheme:dark'>"
           + "<option value=''>Alle Produktionen</option>"
           + P.filter(function(p) { return p.saison === kalUebSz().s && (p.kat === "Oper" || p.kat === "Ballett") && (p.typ === "Premiere" || p.typ === "WA"); })
               .map(function(p) { return p.titel; })
@@ -3786,7 +3786,7 @@ function openKalender() {
           + "</select>"
         + (window.kalUebProd ? "<button onclick=\"kalUebProdSetzen('')\" title='Auswahl aufheben' style='background:none;border:none;color:#f0a050;cursor:pointer;font-size:18px;font-weight:500;padding:0;margin-left:8px;flex-shrink:0'>X</button>" : "")
         // Saison des Tagesplans
-        + "<select id='kal-ueb-saison' onchange='kalUebSaisonSetzen(this.value)' title='Saison' style='margin-left:8px;flex-shrink:0;background:#181818;border:1px solid #333;color:#e8e8e8;height:30px;box-sizing:border-box;padding:0 8px;font-size:16px;font-weight:500;border-radius:4px;outline:none;color-scheme:dark'>"
+        + "<select id='kal-ueb-saison' onchange='kalUebNachWahl(this, kalUebSaisonSetzen)' title='Saison' style='margin-left:8px;flex-shrink:0;background:#181818;border:1px solid #333;color:#e8e8e8;height:30px;box-sizing:border-box;padding:0 8px;font-size:16px;font-weight:500;border-radius:4px;outline:none;color-scheme:dark'>"
           + ["26/27", "27/28"].map(function(s) { return "<option value='" + s + "'" + (s === kalUebSz().s ? " selected" : "") + ">" + s + "</option>"; }).join("")
           + "</select>"
         // NUR DIESE: nur sichtbar, wenn eine Produktion gewaehlt ist
@@ -3874,7 +3874,7 @@ function openKalender() {
           // Gantt (seit 29.11.2026): ALLE links neben HEUTE als reiner Schriftzug; an = weiss (alle Produktionen),
           // aus = ausgegraut (nur laufende, Standard)
           + (an ? "" : "<span id='kal-alle-btn' onclick='kalAlleToggle()' title='" + (window.kalAlle ? "Alle Produktionen anzeigen" : "Nur laufende Produktionen anzeigen") + "' style='cursor:pointer;flex-shrink:0;margin-left:auto;display:inline-flex;align-items:center;height:24px;padding:0 10px 0 6px;font-size:12px;font-weight:bold;letter-spacing:0.05em;color:" + (window.kalAlle ? "#ececec" : "#5c5c5c") + ";-webkit-tap-highlight-color:transparent'>ALLE</span>")
-          + ("<span id='kal-heute-btn' onclick='kalHeuteKnopf()' style='visibility:hidden;cursor:pointer;flex-shrink:0;margin-left:" + (an ? "auto" : "0") + ";display:inline-flex;align-items:center;height:24px;box-sizing:border-box;padding:0 9px;font-size:12px;font-weight:bold;letter-spacing:0.03em;border:1px solid #4a90d9;border-radius:12px;color:#4a90d9;-webkit-tap-highlight-color:transparent'>HEUTE</span>")   // seit 29.11.2026 auch im Handy-Gantt
+          + ("<span id='kal-heute-btn' onclick='kalHeuteKnopf()' style='visibility:hidden;cursor:pointer;flex-shrink:0;margin-left:" + (an ? "auto" : "0") + ";display:inline-flex;align-items:center;height:22px;box-sizing:border-box;padding:0 8px;font-size:11px;font-weight:bold;letter-spacing:0.03em;border:1px solid #d6935a;border-radius:11px;color:#d6935a;-webkit-tap-highlight-color:transparent'>HEUTE</span>")   // seit 29.11.2026 auch im Handy-Gantt
           
           + "</div>";
       })());
@@ -3949,8 +3949,14 @@ function openKalender() {
     var todayX = (today - START) / 86400000 / TOTAL * 100 + (100 / TOTAL / 2);
     // Position innerhalb der Achse (nach 120px Label-Spalte), Strichbreite mittig ausgeglichen
     var todayFrac = (todayX/100).toFixed(5);
-    todayLine = "<div style='position:absolute;top:0;bottom:0;left:calc(" + labelW() + "px + (100% - " + labelW() + "px) * " + todayFrac + " + 0.5px);width:2px;background:rgba(10,125,125,0.46);z-index:1;pointer-events:none'></div>"
-      + "<div id='kal-today-date' style='position:absolute;top:" + (tlHeight + 3) + "px;left:calc(" + labelW() + "px + (100% - " + labelW() + "px) * " + todayFrac + " + 5px);font-size:" + (ZOOM ? 13 : 12) + "px;letter-spacing:0.08em;color:#17b0b0;background:rgba(20,20,20,0.85);padding:1px 3px;border-radius:2px;z-index:1;pointer-events:none;white-space:nowrap'>" + today.getDate() + "." + (today.getMonth()+1) + ".</div>";
+    // Seit 06.12.2026: kein calc() aus px und % mehr. Safari rechnet bei CSS-zoom
+    // (Desktop 1.3) den px-Anteil in calc() falsch, dadurch sass die Linie daneben.
+    // Ein Rahmen ab der Titelspalte (reine px) und darin reine %-Werte.
+    var todayPct = (todayX).toFixed(4) + "%";
+    todayLine = "<div id='kal-today-wrap' style='position:absolute;top:0;bottom:0;left:" + labelW() + "px;right:0;z-index:1;pointer-events:none'>"
+      + "<div style='position:absolute;top:0;bottom:0;left:" + todayPct + ";margin-left:0.5px;width:2px;background:rgba(10,125,125,0.46);pointer-events:none'></div>"
+      + "<div id='kal-today-date' style='position:absolute;top:" + (tlHeight + 3) + "px;left:" + todayPct + ";margin-left:5px;font-size:" + (ZOOM ? 13 : 12) + "px;letter-spacing:0.08em;color:#17b0b0;background:rgba(20,20,20,0.85);padding:1px 3px;border-radius:2px;pointer-events:none;white-space:nowrap'>" + today.getDate() + "." + (today.getMonth()+1) + ".</div>"
+      + "</div>";
   }
   var zoomBtn = ZOOM
     ? "<button onclick='kalZoomTo(null)' style='background:#1c1c1c;border:1px solid #63f0f0;border-radius:3px;color:#ffffff;font-size:12px;cursor:pointer;padding:2px 10px;position:relative;top:-3px;vertical-align:middle'>&#8594; Jahresansicht</button>"
@@ -4971,7 +4977,7 @@ function kalUebTag(prods, iso) {
 // Farben wie in der Termine-Ansicht des Balkenplans:
 // 1.TE / Probenbeginn grau, Proben (inkl. KHP/OHP/GP) gelb bzw. dunkelgelb wenn nicht bestaetigt,
 // Premiere/WA weiss, Vorstellungen in der Spartenfarbe
-// Ballett-Termine, die nicht in Ballett-Orange erscheinen (Proben, 1.TE, KHP ..., Premiere weiss): Zusatz "(B)"
+// Ballett-Termine, die nicht in der Ballettfarbe (hellblau, seit 06.12.2026) erscheinen (Proben, 1.TE, KHP ..., Premiere weiss): Zusatz "(B)"
 function kalUebB(x) { return x.p.kat === "Ballett" && x.t !== "VST" && x.t !== "letzte" ? " (B)" : ""; }
 function kalUebKurzTitel(x) { return x.p.titel.replace(/^Ballett( \d)? - /, "") + kalUebB(x); }
 // KHP, OHP und GP: weisser Rahmen mit schmalem dunklem Abstand (seit 20.11.2026)
@@ -5154,6 +5160,19 @@ function kalUebZiehen() {
   });
 }
 // Datumsfeld im Tagesplan: springt zum Tag und waehlt ihn aus; leer = zurueck zu heute
+// Seit 06.12.2026: Safari (Mac und iPhone) kommt durcheinander oder stuerzt ab,
+// wenn ein Datumsfeld oder eine Auswahlliste noch waehrend des change-Ereignisses
+// durch den Neuaufbau (openKalender) ersetzt wird. Darum zuerst den Fokus loesen,
+// damit Kalender-/Listenfenster sicher zu sind, und erst danach neu aufbauen.
+var kalUebWahlTimer = null;
+function kalUebNachWahl(el, fn) {
+  var v = el ? el.value : "";
+  // Halb getippte Daten (z.B. Jahr "0002") ignorieren, bis das Datum im Bereich liegt
+  if (el && el.type === "date" && v && ((el.min && v < el.min) || (el.max && v > el.max))) return;
+  try { if (el && el.blur) el.blur(); } catch (e) {}
+  if (kalUebWahlTimer) clearTimeout(kalUebWahlTimer);
+  kalUebWahlTimer = setTimeout(function() { kalUebWahlTimer = null; fn(v); }, 30);
+}
 function kalUebDatumSetzen(v) {
   window.kalUebDatum = v || ""; window.kalUebSel = v || null; window.kalUebZu = false;
   var sc = document.getElementById("kal-ueb-scroll"), y = sc ? sc.scrollTop : 0;
@@ -5345,8 +5364,8 @@ filterAktuell();
       <p style="margin-top:10px">Einträge und Anhänge von Notizen, Logbuch und Ton-Doku liegen verschlüsselt bei Firebase/Google (Server Belgien), nur temporär und jederzeit löschbar – nicht im Code auf GitHub. Die Kontakt-Datenbank liegt passwortgeschützt auf Google Drive und wird nach Passworteingabe lokal auf dem Gerät gespeichert. Bei Passwortänderung oder Geräte-/Browserwechsel braucht es eine neue Freigabe. Alle Übertragungen sind TLS-verschlüsselt.</p>
       <p style="margin-top:22px;margin-bottom:2px"><strong style="color:#7fcfcf;font-weight:500;letter-spacing:0.04em">Quellen</strong></p>
       <p style="margin-top:4px">Die Daten basieren auf den Spielplanunterlagen der Technischen Direktion, des KBB und der Website des Opernhauses. Kurzfristige Änderungen sind evtl. noch nicht berücksichtigt, werden aber kontinuierlich aktualisiert. Diese WebApp ist als Hilfsmittel für den Produktionsalltag gedacht. Für die Richtigkeit, Vollständigkeit und Aktualität der Inhalte wird keine Gewähr übernommen.</p>
-      <p style="margin-top:20px">Feedback &amp; Support: <a href="mailto:Raphael.Paciorek@opernhaus.ch?subject=SPiELPLAN_iNFO_OHZ v_ton_sp_gh_a_051226_1227" style="color:inherit;text-decoration:underline">Raphael.Paciorek@opernhaus.ch</a></p>
-      <p style="color:#888;margin-top:8px">v_ton_sp_gh_a_051226_1227</p>
+      <p style="margin-top:20px">Feedback &amp; Support: <a href="mailto:Raphael.Paciorek@opernhaus.ch?subject=SPiELPLAN_iNFO_OHZ v_ton_sp_gh_a_061226_1949" style="color:inherit;text-decoration:underline">Raphael.Paciorek@opernhaus.ch</a></p>
+      <p style="color:#888;margin-top:8px">v_ton_sp_gh_a_061226_1949</p>
       <p class="pb-stand-rm" style="color:#888;margin-top:2px">PB aktual. 03.12.2026 (KW50-51)</p>
       </div>
   </div>
@@ -5371,23 +5390,27 @@ filterAktuell();
       <p style="margin:16px 0 6px;color:#7fcfcf">Tagesplan</p>
       <p><b>Zoom</b> mit − / + und Reset: 3 / 7 / 20 Tage.</p>
       <p><b>Tag antippen</b> zeigt darunter alle Termine dieses Tages.</p>
-      <p><b>Uhrzeiten:</b> Proben mit Beginn und Ende laut Probenplan. Bei Vorstellungen ist das Ende <i>kursiv</i> – aus der Dauer berechnet, also ein ca.-Wert.</p>
+      <p><b>Uhrzeiten:</b> Proben und 1.TE mit Beginn und Ende laut Probenplan. Vorstellungen mit Ende laut Plan, wo bekannt. Sonst ist das Ende <i>kursiv</i> – aus der Dauer berechnet, also ein ca.-Wert.</p>
+      <p><b>KW:</b> Kalenderwochen stehen bei den Tagen.</p>
       <p><b>Lupe / Produktion</b> hebt eine Produktion hervor, alles andere wird abgedunkelt.</p>
       <p><b>HEUTE</b> springt zurück zu heute.</p>
       </div>
       <div class="kh-desk">
       <p style="margin:16px 0 6px;color:#7fcfcf">Gantt</p>
-      <p><b>Zoomen:</b> Klick auf eine Produktionszeile zoomt in zwei Monate um diese Stelle, nochmals zurück. Klicken &amp; Ziehen zoomt in einen Zeitraum, im Zoom mit gedrückter Maustaste verschieben.</p>
+      <p><b>Zoomen:</b> Klick auf eine Produktionszeile zoomt in zwei Monate um diese Stelle, nochmals zurück. Auf der Monats-/Wochenleiste Klicken &amp; Ziehen zoomt in einen Zeitraum, im Terminfeld mit gedrückter Maustaste verschieben.</p>
       <p><b>PopUp:</b> Klick auf einen Terminstrich zeigt die Details des Tages. Tooltips beim Darüberfahren.</p>
       <p><b>Titel</b> anklicken öffnet das Panel.</p>
       <p><b>1.TE / 1.VST</b> sortiert die Zeilen.</p>
-      <p><b>Lupe</b> sucht eine Produktion und markiert ihre Zeile.</p>
+      <p><b>Lupe</b> öffnet rechts daneben ein Suchfeld. Ein Treffer markiert die Zeile der Produktion.</p>
       <p><b>HEUTE</b> erscheint, wenn die Heute-Linie aus der Sicht ist, und springt zurück.</p>
       <p><b>Zeitraum / Termine:</b> Balken oder Einzeltermine, auch per Rechtsklick.</p>
+      <p><b>ALLE:</b> grau = nur laufende Produktionen, weiss = alle.</p>
       <p style="margin:16px 0 6px;color:#7fcfcf">Tagesplan</p>
       <p><b>Zoom</b> mit − / + und Reset: 10 / 28 / 91 Tage.</p>
+      <p><b>Datum</b> springt zum gewählten Tag, <b>Saison</b> wechselt die Spielzeit.</p>
       <p><b>Tag anklicken</b> zeigt darunter alle Termine dieses Tages.</p>
-      <p><b>Uhrzeiten:</b> Proben mit Beginn und Ende laut Probenplan. Bei Vorstellungen ist das Ende <i>kursiv</i> – aus der Dauer berechnet, also ein ca.-Wert.</p>
+      <p><b>Uhrzeiten:</b> Proben und 1.TE mit Beginn und Ende laut Probenplan. Vorstellungen mit Ende laut Plan, wo bekannt. Sonst ist das Ende <i>kursiv</i> – aus der Dauer berechnet, also ein ca.-Wert.</p>
+      <p><b>KW:</b> Kalenderwochen stehen bei den Tagen.</p>
       <p><b>Lupe / Produktion</b> hebt eine Produktion hervor, alles andere wird abgedunkelt.</p>
       <p><b>HEUTE</b> springt zurück zu heute.</p>
       </div>
@@ -5396,7 +5419,7 @@ filterAktuell();
       <p style="margin:0 0 4px"><span style="display:inline-block;width:9px;height:9px;background:#f5e050;border-radius:1px;margin-right:9px;vertical-align:middle"></span>Proben (laut Monats- bzw. Wochenplan)</p>
       <p style="margin:0 0 4px"><span style="display:inline-block;width:9px;height:9px;background:#a59b57;border-radius:1px;margin-right:9px;vertical-align:middle"></span>Proben (laut Saison- oder Monatsplan provisorisch)</p>
       <p style="margin:0 0 4px"><span style="display:inline-block;width:9px;height:9px;background:#ffffff;border-radius:1px;margin-right:9px;vertical-align:middle"></span><span class="kh-desk-i">1. </span>Vorstellung (Prem / WA)</p>
-      <p style="margin:0"><span style="display:inline-block;width:9px;height:9px;background:#63f0f0;border-radius:1px;margin-right:3px;vertical-align:middle"></span><span style="display:inline-block;width:9px;height:9px;background:#f0a050;border-radius:1px;margin-right:9px;vertical-align:middle"></span>Vorstellungen Oper / Ballett</p>
+      <p style="margin:0"><span style="display:inline-block;width:9px;height:9px;background:#63f0f0;border-radius:1px;margin-right:3px;vertical-align:middle"></span><span style="display:inline-block;width:9px;height:9px;background:#5aaef5;border-radius:1px;margin-right:9px;vertical-align:middle"></span>Vorstellungen Oper / Ballett</p>
       <p id="pb-stand" style="color:#888;margin-top:16px">PB aktual. 03.12.2026 (KW50-51)</p>
     </div>
   </div>
