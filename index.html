@@ -781,6 +781,18 @@ input[type=date]::-webkit-calendar-picker-indicator { filter: invert(0.8) bright
   #filters #von { width: 104px !important; min-width: 0 !important; }
   .qbar.ton-bar #count { display: none !important; }   /* kein Platz fuer die Treffer */
 }
+/* Seit 11.12.2026 - Desktop-Kalender: Logo einzeilig in der Zeile mit SPIELPLAN,
+   OPERNHAUS ZUERICH und TON & BILD hintereinander, mit etwas groesserem Abstand */
+@media (min-width: 1000px) and (hover: hover) and (pointer: fine) {
+  .kal-head .bild-ton { position: static; display: inline; margin-left: 0.7em; }   /* gleich wie der Wortabstand OPERNHAUS - ZUERICH */
+}
+/* Seit 11.12.2026 - schmalere Desktop-Fenster: Felder im Kalender kompakter, damit alles in einer Zeile bleibt */
+@media (min-width: 1000px) and (max-width: 1499px) and (hover: hover) and (pointer: fine) {
+  #kal-ueb-datum, #kal-ueb-bis { font-size: 13px !important; padding: 0 3px !important; }
+  #kal-datum-zeile > span { margin: 0 5px !important; }
+  #kal-ueb-prod { min-width: 52px !important; padding: 0 4px !important; font-size: 15px !important; margin-left: 9px !important; }
+  #kal-ueb-saison { padding: 0 4px !important; font-size: 15px !important; }
+}
 </style>
 </head>
 <body>
@@ -1792,8 +1804,9 @@ function kalLaeuftNoch(p) {
   return false;
 }
 // seit 29.11.2026 auch Desktop (ALLE rechts neben der Lupe)
-function kalNurLaufende(deskKal) { return !window.kalUeb && !window.kalAlle && !window.kalSuchOffen; }
+function kalNurLaufende(deskKal) { if (istDeskKal() && kalUebSz().s !== (getSaisonFromDate(kalUebIso(new Date())) || "26/27")) return false; return !window.kalAuswahl && !window.kalUeb && !window.kalAlle && !window.kalSuchOffen; }
 function kalAlleToggle() {
+  if (window.kalAuswahl) { kalAuswahlAus(); return; }
   window.kalAlle = !window.kalAlle;
   openKalender(); if (istDeskKal()) kalHeuteScroll(); else kalHeuteMob();
   var m = document.getElementById("kalender-modal"); if (m) m.scrollTop = 0;
@@ -1854,6 +1867,9 @@ function evExtern(p) {
   return !imHaus;
 }
 function render() {
+  // Aenderungen in der Spielplanansicht: eine alte Kalender-Auswahl verfaellt
+  var mdR = document.getElementById("kalender-modal");
+  if (mdR && mdR.style.display !== "block") window.kalAuswahl = null;
   window.kontaktAnsicht = false;
   var q = document.getElementById("search").value.toLowerCase().trim();
   var dirField = getDirectoryMode(q);
@@ -1881,6 +1897,12 @@ function render() {
   var html = "";
   // Add "Heute" section if Aktuell filter is active
   var vonEl = document.getElementById("von");
+  // Zeitraum (Von + Bis, Desktop und Handy, seit 11.12.2026): alle Vorstellungen und Proben
+  // im Zeitraum statt der Heute-Bloecke; provisorische Proben mit "prov."
+  var bisElZ = document.getElementById("bis");
+  if (vonEl && vonEl.value && bisElZ && bisElZ.value && bisElZ.value > vonEl.value) {
+    html += zeitraumBloecke(vonEl.value, bisElZ.value);
+  } else
   if (vonEl && vonEl.value) {
     var todayStr = vonEl.value;
     var todayProds = [];
@@ -1997,6 +2019,95 @@ function render() {
   // Ohne Sucheingabe bleibt die Liste unveraendert.
   var kontHtml2 = kontakteZurSuche(q);
   list.innerHTML = kontHtml2 ? (kontHtml2 + html) : html;
+}
+
+// ---- Zeitraum-Bloecke (Desktop und Handy, seit 11.12.2026) ----
+window.zrAuf = window.zrAuf || { v: false, p: false };
+function zrBasis() {
+  // Alle Produktionen mit den aktiven Filtern (Suche, Art, Namen), aber ohne Datum und Saison
+  var vE = document.getElementById("von"), bE = document.getElementById("bis");
+  var v = vE.value, b = bE.value, sf = saisonFilter;
+  vE.value = ""; bE.value = ""; saisonFilter = "alle";
+  var r;
+  try { r = getFiltered(); } finally { vE.value = v; bE.value = b; saisonFilter = sf; }
+  return r;
+}
+function zrDatum(iso) {
+  var d = new Date(iso + "T12:00:00"), wt = ["So","Mo","Di","Mi","Do","Fr","Sa"];
+  return wt[d.getDay()] + " " + ("0" + d.getDate()).slice(-2) + "." + ("0" + (d.getMonth() + 1)).slice(-2) + ".";
+}
+function zrUmschalten(k) { window.zrAuf[k] = !window.zrAuf[k]; render(); }
+function zeitraumBloecke(von, bis) {
+  var e = zrEintraege(von, bis);
+  return zrHtml(e.vst, e.prb);
+}
+function zrEintraege(von, bis) {
+  var basis = zrBasis(), vst = [], prb = [];
+  var drin = function(d) { return d && d >= von && d <= bis; };
+  basis.forEach(function(p) {
+    (p.vorstellungen || []).forEach(function(d, i) {
+      if (drin(d)) vst.push({ p: p, d: d, z: (p.vzeit && p.vzeit[i]) || "", n: (p.vnotiz && p.vnotiz[i]) || "" });
+    });
+    // Einzeltermine ohne Vorstellungsliste (z.B. Events): Datum = prem
+    if (!(p.vorstellungen && p.vorstellungen.length) && drin(p.prem)) vst.push({ p: p, d: p.prem, z: (p.vzeit && p.vzeit[0]) || "", n: (p.vnotiz && p.vnotiz[0]) || "" });
+    var mitProbe = function(d) { return drin(d) && (pplanGedeckt(d) || pplanProv(d)); };
+    (p.proben || []).forEach(function(d, k) {
+      if (!mitProbe(d)) return;
+      var bl = parseProbenz(p.probenz && p.probenz[k]);
+      if (!bl.length) prb.push({ p: p, d: d, z: "", t: "P" });
+      bl.forEach(function(x) { prb.push({ p: p, d: d, z: x.z, t: x.t || "P", n: x.n }); });
+    });
+    [["khp","khpz","KHP"],["ohp","ohpz","OHP"],["gp","gpz","GP"]].forEach(function(f) {
+      if (mitProbe(p[f[0]])) { var nz = notizTeil(p[f[1]]); prb.push({ p: p, d: p[f[0]], z: nz.s, t: f[2], n: nz.n }); }
+    });
+    if (mitProbe(p.ete)) {
+      var tb = String(p.etez || "").split(" , ").filter(function(x) { return x.trim(); });
+      if (!tb.length) prb.push({ p: p, d: p.ete, z: "", t: "1. TE" });
+      tb.forEach(function(x) { prb.push({ p: p, d: p.ete, z: x.trim(), t: "1. TE" }); });
+    }
+  });
+  var sortDZ = function(a, b) {
+    var ka = a.d + " " + (a.z || "00:00"), kb = b.d + " " + (b.z || "00:00");
+    return ka < kb ? -1 : (ka > kb ? 1 : 0);
+  };
+  vst.sort(sortDZ); prb.sort(sortDZ);
+  return { vst: vst, prb: prb };
+}
+function zrHtml(vst, prb) {
+  var kopf = "padding:2px 20px 4px;font-size:11px;color:#63f0f0;letter-spacing:0.1em;text-transform:uppercase;border-bottom:1px solid #222";
+  var datumSp = function(d) { return "<span class=\"row-date\" style=\"display:inline-block;min-width:72px;margin-right:10px;color:#9a9a9a\">" + zrDatum(d) + "</span>"; };
+  var zeileV = function(e) {
+    var i = P.indexOf(e.p), h = "<div class=\"row" + (i === activeIndex ? " active" : "") + "\" onclick=\"selectRow(" + i + ")\">";
+    h += datumSp(e.d) + "<span class=\"row-title\"" + (evExtern(e.p) ? " style=\"color:#8a8a8a\"" : "") + ">" + e.p.titel + "</span>";
+    if (e.z) h += "<span class=\"row-date\" style=\"margin-left:12px\">" + vzAnz(e.z) + "</span>";
+    if (e.p.prem === e.d && (e.p.typ === "Premiere" || e.p.typ === "WA"))
+      h += "<span class=\"row-date\" style=\"margin-left:10px;color:#ffffff\">" + (e.p.typ === "WA" ? "WA" : "PREM") + "</span>";
+    var dau = /\d\s*-\s*\d/.test(e.z) ? "" : dauerKurz(e.p.dauer);
+    if (dau) h += "<span class=\"row-date\" style=\"margin-left:10px\">" + dau + "</span>";
+    if (e.n) h += "<span class=\"row-date row-notiz\" style=\"margin-left:10px;color:#8a8a8a\">(" + e.n + ")</span>";
+    return h + "</div>";
+  };
+  var zeileP = function(e) {
+    var i = P.indexOf(e.p), h = "<div class=\"row" + (i === activeIndex ? " active" : "") + "\" onclick=\"selectRow(" + i + ")\">";
+    h += datumSp(e.d) + "<span class=\"row-title\">" + e.p.titel + "</span>";
+    if (e.z) h += "<span class=\"row-date\" style=\"margin-left:12px\">" + e.z + "</span>";
+    h += "<span class=\"row-date prob-typ\" style=\"margin-left:10px;color:#bbb\">" + e.t + "</span>";
+    if (e.n) h += "<span class=\"row-date row-notiz\" style=\"margin-left:10px;color:#8a8a8a\">(" + e.n + ")</span>";
+    if (!pplanGedeckt(e.d)) h += "<span class=\"row-date\" style=\"margin-left:10px;color:#8a8a8a;font-style:italic\">prov.</span>";
+    return h + "</div>";
+  };
+  var block = function(titel, liste, zeile, k, oben) {
+    if (!liste.length) return "";
+    var h = "<div style='" + kopf + (oben ? ";margin-top:8px" : "") + "'>" + titel + "</div>";
+    var auf = window.zrAuf[k], max = (liste.length > 5 && !auf) ? 5 : liste.length;
+    for (var i = 0; i < max; i++) h += zeile(liste[i]);
+    if (liste.length > 5)
+      h += "<div onclick=\"zrUmschalten('" + k + "')\" style=\"padding:5px 20px 6px;font-size:12px;color:#63f0f0;letter-spacing:0.06em;cursor:pointer;border-bottom:1px solid #222\">"
+         + (auf ? "weniger \u25b4" : "+ " + (liste.length - 5) + " weitere \u25be") + "</div>";
+    return h;
+  };
+  return block("Zeitraum \u00b7 Vorstellungen", vst, zeileV, "v", false)
+       + block("Zeitraum \u00b7 Proben", prb, zeileP, "p", vst.length > 0);
 }
 
 // Passende Kontakte zur Sucheingabe - erscheinen ueber der Produktionsliste
@@ -2442,7 +2553,19 @@ function logoMitte() {
     }
   }
   mitte(document.querySelector("#main-h1 .ohz-logo"), document.getElementById("such-lupe"), document.getElementById("about-desk"), false);
-  mitte(document.querySelector(".kal-head .ohz-logo"), document.getElementById("kal-sp-wrap"), document.querySelector("#kal-hilfe-btn.kal-ueber"), true);
+  // Kalender (seit 11.12.2026): mittig zwischen dem rechtesten Element links (Lupe/Suchfeld bzw. Datum von-bis)
+  // und UEBER; reicht der Platz nicht, wird das Logo ausgeblendet
+  (function() {
+    var lg = document.querySelector(".kal-head .ohz-logo"), ue = document.querySelector("#kal-hilfe-btn.kal-ueber");
+    if (!lg || !ue) return;
+    var kand = [document.getElementById("kal-lupe-oben"), document.getElementById("kal-sp-wrap")].filter(function(e) { return e && e.offsetWidth; });
+    var li = kand.sort(function(x, y) { return y.getBoundingClientRect().right - x.getBoundingClientRect().right; })[0];
+    if (!li) return;
+    lg.style.visibility = "";
+    mitte(lg, li, ue, true);
+    var rl = lg.getBoundingClientRect(), frei = ue.getBoundingClientRect().left - li.getBoundingClientRect().right;
+    lg.style.visibility = (frei < rl.width + 24) ? "hidden" : "";
+  })();
 }
 // Desktop: GANTT / TAGESPLAN im Header mit fester Position, rechts buendig mit dem Menue-Knopf
 function kopfPlanPos() {
@@ -2475,14 +2598,157 @@ setTimeout(kopfPlanPos, 300);
 // Header (Desktop): Kalender direkt im Gantt (Termine) oder im Tagesplan oeffnen
 function kalGanttOeffnen() {
   window.kalScale = kalBasisScale(); window.kalZoom = null; window.kalZoomTage = null;
+  window.kalUebSaison = "26/27"; window.kalUebProd = ""; window.kalUebNur = false; window.kalUebDatum = ""; window.kalUebBis = ""; window.kalUebSel = null;
   window.kalUeb = false; window.kalAnsicht = "termine";
-  openKalender(); kalHeuteMob();
+  var zr = spielplanAuswahlSetzen();
+  openKalender();
+  if (zr && istDeskKal() && getSaisonFromDate(zr.von) && getSaisonFromDate(zr.von) !== "26/27") { window.kalUebSaison = getSaisonFromDate(zr.von); openKalender(); }
+  if (zr && istDeskKal()) { window.kalUebDatum = zr.von; window.kalUebBis = zr.bis; window.kalUebSel = zr.von; openKalender(); kalBereichDatum(zr.von, zr.bis); } else kalHeuteMob();
 }
 function kalTagesplanOeffnen() {
+  window.kalScale = kalBasisScale(); window.kalZoom = null; window.kalZoomTage = null;   // alter Gantt-Zoom nicht mitnehmen
   window.kalUeb = true; window.kalUebSaison = "26/27"; window.kalUebProd = ""; window.kalUebNur = false; window.kalUebZ = 0;
-  window.kalUebSel = null; window.kalUebDatum = ""; window.kalUebZu = false;
-  openKalender(); kalUebHeuteScroll();
+  window.kalUebSel = null; window.kalUebDatum = ""; window.kalUebBis = ""; window.kalUebZu = false;
+  var zr = spielplanAuswahlSetzen();
+  if (zr && istDeskKal()) {
+    window.kalUebSaison = getSaisonFromDate(zr.von) || "26/27";
+    var tg = Math.round((new Date(zr.bis) - new Date(zr.von)) / 86400000) + 1;
+    window.kalUebZ = tg <= 10 ? 0 : (tg <= 28 ? 1 : 2);
+    window.kalUebDatum = zr.von; window.kalUebBis = zr.bis; window.kalUebSel = zr.von;
+  }
+  openKalender(); kalUebHeuteScroll(zr && istDeskKal() ? zr.von : undefined);
   var sc = document.getElementById("kal-ueb-scroll"); if (sc) sc.scrollTop = 0;
+}
+// ---- Spielplan-Auswahl im Kalender (seit 11.12.2026) ----
+// Ist im Spielplan ein Zeitraum (Von + Bis), ein Filter oder eine Suche aktiv, zeigen
+// GANTT und TAGESPLAN nur diese Produktionen (gleiche Auswahl wie Liste + Zeitraum-Bloecke).
+// Klick auf einen Kalender-Filter oder auf das X hebt die Auswahl auf.
+window.kalAuswahl = null;
+function spielplanAuswahlSetzen() {
+  window.kalAuswahl = null;
+  if (!istDeskKal()) return null;   // nur Desktop (Handy hat kein Bis-Feld; Kalender-Chips genuegen)
+  var von = document.getElementById("von").value, bis = document.getElementById("bis").value;
+  var q = (document.getElementById("search").value || "").trim();
+  var f = false, k;
+  for (k in typFilters) if (typFilters[k]) f = true;
+  for (k in tonFilters) if (tonFilters[k]) f = true;
+  var zr = (von && bis && bis > von) ? { von: von, bis: bis } : null;
+  if (!zr && !q && !f) return null;
+  var set = {};
+  if (zr) {
+    getFiltered().forEach(function(p) { set[P.indexOf(p)] = true; });
+    var e = zrEintraege(von, bis);
+    e.vst.concat(e.prb).forEach(function(x) { set[P.indexOf(x.p)] = true; });
+  } else {
+    // nur Von (z.B. Aktuell): genau die Produktionen der Liste; ohne Datum: alle passenden
+    (von ? getFiltered() : zrBasis()).forEach(function(p) { set[P.indexOf(p)] = true; });
+  }
+  window.kalAuswahl = set;
+  window.kalAuswahlFrisch = true;
+  return zr;
+}
+// Desktop: Hinweis links buendig mit SPIELPLAN (oben) und GANTT (unten), vertikal mittig zu den Chips
+function kalAuswahlAusrichten() {
+  var h = document.getElementById("kal-auswahl-hinweis"); if (!h) return;
+  var zeile = h.parentNode, g = null;
+  document.querySelectorAll("#kalender-modal span").forEach(function(e) { if (!g && e.textContent === "GANTT") g = e; });
+  var chip = zeile.firstElementChild;
+  if (!g || !chip) { h.style.visibility = "visible"; return; }
+  var rz = zeile.getBoundingClientRect(), rc = chip.getBoundingClientRect();
+  h.style.left = (g.getBoundingClientRect().left - rz.left) + "px";
+  h.style.top = (rc.top - rz.top + (rc.height - h.offsetHeight) / 2) + "px";
+  h.style.visibility = "visible";
+}
+// Desktop: Lupe oben, bei offener Suche rechts davon das Suchfeld (Laenge wie SPIELPLAN) und ein X
+// Datum, Produktion, Saison, NUR DIESE - im Tagesplan und (seit 11.12.2026) im Gantt (Desktop)
+function kalFelderHtml() {
+  return ""
+        // Datum von - bis (seit 11.12.2026), in derselben Zeile
+        + kalDatumHtml()
+        // Auswahl einer Produktion (Oper/Ballett, Premiere/WA der Saison), orangenes X hebt sie auf
+        + "<select id='kal-ueb-prod' onchange='kalUebNachWahl(this, kalUebProdSetzen)' title='Nur eine Produktion anzeigen' style='margin-left:12px;flex-shrink:1;min-width:70px;max-width:200px;background:#181818;border:1px solid #333;color:" + (window.kalUebProd ? "#f0a050" : "#e8e8e8") + ";height:30px;box-sizing:border-box;padding:0 8px;font-size:16px;font-weight:500;border-radius:4px;outline:none;color-scheme:dark'>"
+          + "<option value=''>Alle Produktionen</option>"
+          + P.filter(function(p) { return p.saison === kalUebSz().s && (p.kat === "Oper" || p.kat === "Ballett") && (p.typ === "Premiere" || p.typ === "WA"); })
+              .map(function(p) { return p.titel; })
+              .concat(window.kalUebProd ? [window.kalUebProd] : [])
+              .filter(function(x, i, a) { return a.indexOf(x) === i; })
+              .sort(function(a, b) { return a.localeCompare(b, "de"); })
+              .map(function(x) { var e = x.replace(/&/g, "&amp;").replace(/'/g, "&#39;"); return "<option value='" + e + "'" + (x === window.kalUebProd ? " selected" : "") + ">" + e + "</option>"; }).join("")
+          + "</select>"
+        + (window.kalUebProd ? "<button onclick=\"kalUebProdSetzen('')\" title='Auswahl aufheben' style='background:none;border:none;color:#f0a050;cursor:pointer;font-size:18px;font-weight:500;padding:0;margin-left:8px;flex-shrink:0'>X</button>" : "")
+        // Saison des Tagesplans
+        + "<select id='kal-ueb-saison' onchange='kalUebNachWahl(this, kalUebSaisonSetzen)' title='Saison' style='margin-left:8px;flex-shrink:0;background:#181818;border:1px solid #333;color:#e8e8e8;height:30px;box-sizing:border-box;padding:0 8px;font-size:16px;font-weight:500;border-radius:4px;outline:none;color-scheme:dark'>"
+          + ["26/27", "27/28"].map(function(s) { return "<option value='" + s + "'" + (s === kalUebSz().s ? " selected" : "") + ">" + s + "</option>"; }).join("")
+          + "</select>"
+        // NUR DIESE: nur sichtbar, wenn eine Produktion gewaehlt ist
+        + (window.kalUebProd || window.kalUebQ ? "<span onclick='kalUebNurDiese()' title='Andere Produktionen ausblenden' style='cursor:pointer;flex-shrink:0;margin-left:8px;display:inline-flex;align-items:center;height:24px;box-sizing:border-box;padding:0 8px;border-radius:3px;font-size:11.5px;letter-spacing:0.05em;white-space:nowrap;"
+            + (window.kalUebNur ? "color:#ffffff;background:#2c2c2c;border:1px solid #9a9a9a" : "color:#a8a8a8;background:transparent;border:1px solid #4a4a4a") + "'>NUR DIESE</span>" : "");
+}
+// Datum von - bis (seit 11.12.2026), Gantt und Tagesplan, eine Zeile ueber Produktion/Saison
+function kalDatumHtml() {
+  var sz = kalUebSz(), von = window.kalUebDatum || "", bis = window.kalUebBis || "";
+  var feld = "flex-shrink:0;height:30px;font-size:14px;padding:0 6px";
+  return "<span id='kal-datum-zeile' style='margin-left:6px;flex-shrink:0;display:inline-flex;align-items:center;white-space:nowrap'>"
+    + "<input type='date' id='kal-ueb-datum' min='" + sz.vonIso + "' max='" + sz.bisIso + "' value='" + von + "' onchange='kalUebNachWahl(this, kalUebDatumSetzen)' title='von' style='" + feld + "'>"
+    + "<span style='margin:0 7px;color:#9a9a9a;font-size:14px'>bis</span>"
+    + "<input type='date' id='kal-ueb-bis' min='" + (von || sz.vonIso) + "' max='" + sz.bisIso + "' value='" + bis + "' onchange='kalUebNachWahl(this, kalUebBisSetzen)' title='bis' style='" + feld + "'>"
+    + (von || bis ? "<button onclick=\"kalUebDatumSetzen('')\" title='Datum löschen' style='background:none;border:none;color:#f0a050;cursor:pointer;font-size:18px;font-weight:500;padding:0;margin-left:8px'>X</button>" : "")
+    + "</span>";
+}
+function kalLupeObenHtml() {
+  var ueb = !!window.kalUeb, offen = ueb ? window.kalUebSuchOffen : window.kalSuchOffen;
+  var pos = window.kalLupePos || { l: 0, t: 0, w: 144, h: 28 }, fertig = !!window.kalLupePos;
+  var lupe = "<svg width='20' height='20' viewBox='0 0 16 16' fill='none' stroke='#eaeaea' stroke-width='1.6' style='display:block'><circle cx='6.8' cy='6.8' r='4.6'/><line x1='10.4' y1='10.4' x2='14.6' y2='14.6' stroke-linecap='round'/></svg>";
+  var h = "<span id='kal-lupe-oben' style='position:absolute;left:" + pos.l + "px;top:" + pos.t + "px;" + (fertig ? "" : "visibility:hidden;") + "display:flex;align-items:center;gap:0;white-space:nowrap'>"
+    + "<span onclick='" + (offen ? "" : (ueb ? "kalUebSucheAuf()" : "kalGanttSucheAuf()")) + "' title='Suche nach Produktion' style='cursor:" + (offen ? "default" : "pointer") + ";line-height:0;flex-shrink:0'>" + lupe + "</span>";
+  if (offen) {
+    var q = String((ueb ? window.kalUebQ : window.kalSuchQ) || "").replace(/'/g, "&#39;");
+    h += "<input type='text' id='" + (ueb ? "kal-ueb-suche" : "kal-gantt-suche") + "' value='" + q + "' oninput='" + (ueb ? "kalUebSuche" : "kalSucheLauf") + "(this.value)' placeholder='Produktion ...' autocomplete='off' style='margin-left:10px;width:" + pos.w + "px;height:" + pos.h + "px;box-sizing:border-box;background:#181818;border:1px solid #f0a050;color:#f0a050;padding:0 10px;font-size:15px;font-weight:500;outline:none;border-radius:4px'>"
+      + "<button onclick='" + (ueb ? "kalUebSucheZu()" : "kalGanttSucheZu()") + "' title='Suche löschen' style='background:none;border:none;color:#f0a050;cursor:pointer;font-size:19px;font-weight:bold;padding:0;margin-left:9px;line-height:1'>X</button>";
+  }
+  return h + "</span>";
+}
+// Gantt (Desktop): AB SAISONANFANG bleibt hinten in der Knopfzeile, solange alles Platz hat
+// (Produktions-Dropdown in voller Breite); sonst eine Zeile hoeher neben die Trefferzahl
+function kalAlleUmbruch() {
+  var a = document.getElementById("kal-alle-btn"), cnt = document.getElementById("kal-treffer");
+  if (!a || !cnt || window.kalUeb || !istDeskKal()) return;
+  var zeile = a.parentNode, sel = document.getElementById("kal-ueb-prod");
+  var alt = sel ? sel.style.flexShrink : "";
+  if (sel) sel.style.flexShrink = "0";
+  a.style.display = "none";
+  var ende = 0; [].forEach.call(zeile.children, function(c) { if (c !== a && c.offsetWidth) ende = Math.max(ende, c.getBoundingClientRect().right); });
+  a.style.display = "";
+  var breit = a.getBoundingClientRect().width + 14;
+  if (sel) sel.style.flexShrink = alt;
+  if (ende + breit > zeile.getBoundingClientRect().right) {
+    cnt.parentNode.insertBefore(a, cnt);
+    a.style.marginLeft = "auto"; a.style.alignSelf = "flex-end"; a.style.paddingBottom = "4px";
+    cnt.style.marginLeft = "18px";
+  }
+}
+function kalLupeAusrichten() {
+  var l = document.getElementById("kal-lupe-oben"); if (!l) return;
+  var zeile = l.parentNode, tp = null, sp = null;
+  document.querySelectorAll("#kalender-modal span").forEach(function(e) { if (!tp && e.textContent === "TAGESPLAN") tp = e; });
+  document.querySelectorAll("#kalender-modal [onclick*='kalAuswahl=null']").forEach(function(e) { if (!sp && e.offsetParent) sp = e; });
+  if (!tp || !sp) { l.style.visibility = "visible"; return; }
+  var rz = zeile.getBoundingClientRect(), rt = tp.getBoundingClientRect(), rs = sp.getBoundingClientRect();
+  var lu = l.firstElementChild, f = l.id === "kal-lupe-oben" ? l.querySelector("input") : null;
+  if (f) { f.style.width = Math.round(rs.width) + "px"; f.style.height = Math.round(rs.height) + "px"; }
+  var pos = { l: Math.round(rt.right - rz.left - lu.offsetWidth), t: Math.round(rs.top - rz.top + (rs.height - l.offsetHeight) / 2), w: Math.round(rs.width), h: Math.round(rs.height) };
+  if (l.id === "kal-lupe-oben") { l.style.left = pos.l + "px"; l.style.top = pos.t + "px"; l.style.visibility = "visible"; window.kalLupePos = pos; }
+  if (typeof logoMitte === "function") logoMitte();
+}
+function kalAuswahlAus() { window.kalAuswahl = null; openKalender(); if (!window.kalUeb && !istDeskKal()) kalHeuteMob(); }
+// Gantt auf einen Datumsbereich zoomen (wie Ziehen auf der Monatsleiste)
+function kalBereichDatum(von, bis) {
+  var scale = document.getElementById("kal-scale"), lc = document.getElementById("kal-labelcol");
+  if (!scale || !window.START_KAL) return;
+  var r = scale.getBoundingClientRect(), labW = lc ? lc.getBoundingClientRect().width : 0, achse = r.width - labW;
+  var fx = function(iso, plus) { return r.left + labW + achse * (((new Date(iso + "T00:00:00") - window.START_KAL) / 86400000 + plus) / (window.TOTAL_KAL || 364)); };
+  window.kalBereichExakt = true;   // Zeitraum ab linkem Rand, ohne Vorlauf zur Heute-Linie
+  try { kalBereichZoom(fx(von, 0), fx(bis, 2)); } finally { window.kalBereichExakt = false; }
 }
 // Panel (Desktop): Tagesplan mit dieser Produktion hervorgehoben; Start beim naechsten Termin (heute eingeschlossen), sonst beim letzten
 function tagesplanZeigen(idx) {
@@ -3215,12 +3481,18 @@ function kalEinmal(el, typ, key, fn, opt) {
   window[k] = { el: el, fn: fn }; el.addEventListener(typ, fn, opt);
 }
 function openKalender() {
+  // Spielplan-Filter gelten nur, wenn der Kalender ueber GANTT/TAGESPLAN der Spielplanansicht
+  // geoeffnet wird; jeder andere Einstieg startet ohne (seit 11.12.2026)
+  var mdAus = document.getElementById("kalender-modal");
+  if (mdAus && mdAus.style.display !== "block" && !window.kalAuswahlFrisch) window.kalAuswahl = null;
+  window.kalAuswahlFrisch = false;
   if (!istDeskKal()) window.kalAnsicht = "termine";   // Handy (seit 29.11.2026): nur noch Termine-Ansicht
   // Muss ganz oben stehen: die Monats- und Tageslinien werden weiter unten
   // gebaut und haetten sonst noch keinen Wert.
   var deskKal = istDeskKal();
   if (typeof window.kalZoom === "undefined") { window.kalZoom = null; }
-  var SEASON_START = new Date("2026-08-01"), SEASON_END = new Date("2027-07-31");
+  // Desktop (seit 11.12.2026): Saison wie im Tagesplan waehlbar, auch im Gantt
+  var SEASON_START = istDeskKal() ? kalUebSz().von : new Date("2026-08-01"), SEASON_END = istDeskKal() ? kalUebSz().bis : new Date("2027-07-31");
   var START, END, ZOOM = window.kalZoom;
   // Auch im Zoom wird die ganze Saison gezeichnet — nur breiter,
   // sodass horizontal ueber das ganze Jahr gescrollt werden kann
@@ -3288,10 +3560,13 @@ function openKalender() {
   // Auswaertige Produktionen (grau) ein- oder ausblenden
   if (typeof window.kalExt === "undefined") { window.kalExt = false; }
   var prods = P.filter(function(p){
-    if (p.saison !== ((window.kalUeb && istDeskKal() && window.kalUebSaison) || "26/27") || !p.prem) return false;
+    if (p.saison !== ((istDeskKal() && window.kalUebSaison) || "26/27") || !p.prem) return false;
+    // Gantt (Desktop): NUR DIESE zeigt nur die gewaehlte Produktion
+    if (!window.kalUeb && window.kalUebNur && window.kalUebProd && p.titel !== window.kalUebProd) return false;
+    if (window.kalAuswahl) return !!window.kalAuswahl[P.indexOf(p)];   // Spielplan-Auswahl (seit 11.12.2026)
     // Handy-Gantt (seit 29.11.2026): standardmaessig nur laufende Produktionen (Regel wie "Aktuell" in der Liste);
     // ALLE zeigt alles. Bei offener Suche und fuer die aus dem Panel markierte Produktion immer sichtbar.
-    if (kalNurLaufende(deskKal) && !kalLaeuftNoch(p) && p.titel !== window.kalMark) return false;
+    if (kalNurLaufende(deskKal) && !kalLaeuftNoch(p) && p.titel !== window.kalMark && p.titel !== window.kalUebProd) return false;
     // Ausnahme: Werckmeister - Oerlikon (Labor, April 27) wie SF behandeln (kein Labor-Filter im Kalender)
     var istWerckmeisterLabor = (p.kat === "Labor" && p.titel === "Werckmeister - Oerlikon" && p.prem === "2027-04-22");
     if (p.kat === "Labor" && !istWerckmeisterLabor) return false;
@@ -3318,7 +3593,7 @@ function openKalender() {
   });
   // Separater KZT+SF-Block nur bei aktivem Ton-Filter (inkl. Events + Werckmeister-Labor unten statt oben)
   var kztSf = kalTonAktiv().length ? P.filter(function(p){
-    if (p.saison !== "26/27" || !p.prem) return false;
+    if (p.saison !== ((istDeskKal() && window.kalUebSaison) || "26/27") || !p.prem) return false;
     if (kalNurLaufende(deskKal) && !kalLaeuftNoch(p) && p.titel !== window.kalMark) return false;
     if (p.kat === "Event") return window.kalKats.Event && (window.kalExt || !evExtern(p));
     if (p.kat === "Labor" && p.titel === "Werckmeister - Oerlikon" && p.prem === "2027-04-22") return window.kalKats.Extra;
@@ -3703,7 +3978,7 @@ function openKalender() {
   var kztSfRows = (kztSfMapped.length && !nurKopf) ? buildRows(sortByStart(kztSfMapped)) : "";
 
   function kalChip(kat, label, col) {
-    var on = window.kalKats[kat];
+    var on = window.kalKats[kat] && !window.kalAuswahl;
     return "<span onclick=\"toggleKalKat('" + kat + "')\" style='display:inline-flex;align-items:center;gap:4px;cursor:pointer;padding:" + (deskKal ? "2px 7px" : "2px 6px") + ";border-radius:2px;border:1px solid " + (on ? col : "#555") + ";opacity:" + (on ? "1" : "0.55") + "'><i style='width:" + (deskKal ? 12 : 10) + "px;height:" + (deskKal ? 12 : 10) + "px;border-radius:2px;background:" + col + "'></i>" + label + "</span>";
   }
   var legend = "<div style='position:relative;display:flex;gap:6px;flex-wrap:nowrap;align-items:flex-end;margin-top:" + (deskKal ? 19 : 13) + "px;font-size:" + (deskKal ? 14 : 12) + "px;padding-right:" + (deskKal ? 56 : 0) + "px'>"
@@ -3712,6 +3987,10 @@ function openKalender() {
     + kalChip("Konzert","Kzt","#a06cd5")
     + kalChip("Extra","SF","#6ce0a0")
     + kalChip("Event","Evt","#e8e8e8") + kalExtChip()
+    // Desktop (seit 11.12.2026): Lupe oben rechts neben SPIELPLAN, rechts buendig mit TAGESPLAN
+    + (deskKal && (window.kalUeb || !window.kalMark || window.kalSuchOffen) ? (setTimeout(kalLupeAusrichten, 0), kalLupeObenHtml()) : "")
+    // Spielplan-Auswahl aktiv: Hinweis mit X (seit 11.12.2026)
+    + (window.kalAuswahl && deskKal ? (setTimeout(kalAuswahlAusrichten, 0), "<span id='kal-auswahl-hinweis' onclick='kalAuswahlAus()' title='Filter aus dem Spielplan aufheben' style='position:absolute;left:0;top:0;visibility:hidden;cursor:pointer;padding:2px 8px;border:1px solid #8a5a2a;border-radius:3px;color:#f0a050;font-size:" + (deskKal ? 12 : 11) + "px;font-weight:bold;letter-spacing:0.05em;white-space:nowrap'>" + (deskKal ? "FILTER IM SPIELPLAN" : "AUSWAHL") + " <span style='font-weight:500;margin-left:4px'>X</span></span>") : "")
     // Handy: Kurzanleitung als schlichtes Fragezeichen, rechtsbuendig unter SPIELPLAN
     + (deskKal ? "" : "<span onclick='kalHilfeZeigen()' title='Kurzanleitung Kalender' style='margin-left:auto;align-self:center;cursor:pointer;flex-shrink:0;color:#c8c8c8;font-size:16px;font-weight:500;line-height:1;padding:4px 0 4px 10px;-webkit-tap-highlight-color:transparent'>?</span>")
     // Handy: Suchfeld bzw. ausgewaehlte Produktion liegt UEBER dieser Zeile (Oper/Bal/...), keine zusaetzliche Zeile
@@ -3748,19 +4027,22 @@ function openKalender() {
       // HEUTE-Pille (seit 25.11.2026) zwischen Namensfiltern und GANTT, in beiden Ansichten
       var b = "<span id='kal-heute-btn' onclick='kalHeuteKnopf()' title='" + (an ? "Tagesplan: zu heute springen" : "Gantt: Heute-Linie nach links") + "' style='cursor:pointer;flex-shrink:0;margin-left:calc(clamp(14px, calc((100vw - 1450px) / 2), 60px) + 3.5px);margin-right:3.5px;font-size:12px;font-weight:bold;letter-spacing:0.04em;padding:2px 9px;border-radius:11px;border:1px solid #d6935a;color:#d6935a;background:transparent;line-height:1.2;visibility:hidden'>HEUTE</span>"
             + ansKn("GANTT", !an, "Gantt-Diagramm: Zeiträume und Termine je Produktion", "clamp(14px, calc((100vw - 1450px) / 2), 60px)")   // HEUTE genau mittig zwischen Le und GANTT
-            + ansKn("TAGESPLAN", an, "Tagesplan: Tage mit Uhrzeiten", "8px");
+            + ansKn("TAGESPLAN", an, "Tagesplan: Tage mit Uhrzeiten", "8px")
+            + (!an && window.kalZoom ? "<span onclick='kalGanttZoomReset()' title='Zurück zur ganzen Saison' style='cursor:pointer;flex-shrink:0;margin-left:10px;height:22px;display:inline-flex;flex-direction:column;justify-content:center;width:30px;font-size:11px;line-height:11px;color:#4fb4b4'>"
+                + ["zoom", "reset"].map(function(w) { return "<span style='display:flex;justify-content:space-between'>" + w.split("").map(function(c) { return "<span>" + c + "</span>"; }).join("") + "</span>"; }).join("") + "</span>" : "");
       // Gantt: Lupe rechts neben TAGESPLAN, oeffnet die Suche ueber der Titelspalte
       // Gantt (seit 29.11.2026): Lupe oeffnet das Suchfeld rechts daneben wie im Tagesplan; eine Auswahl aus dem
       // Panel steht dort als oranger Name mit X. Rechts daneben ALLE (grau = nur laufende, weiss = alle).
       if (!an) return b
+        + kalFelderHtml()
         + (window.kalSuchOffen
-            ? "<input type='text' id='kal-gantt-suche' value='" + String(window.kalSuchQ || "").replace(/'/g, "&#39;") + "' oninput='kalSucheLauf(this.value)' placeholder='Produktion ...' autocomplete='off' style='margin-left:16px;flex-shrink:1;min-width:70px;width:11ch;background:#181818;border:1px solid #333;color:#f0a050;height:30px;box-sizing:border-box;padding:0 10px;font-size:15px;font-weight:500;outline:none;border-radius:4px'>"
-              + "<button onclick='kalGanttSucheZu()' title='Suche löschen' style='background:none;border:none;color:#f0a050;cursor:pointer;font-size:18px;font-weight:500;padding:0;margin-left:8px;flex-shrink:0'>X</button>"
+            ? ""   // Suchfeld seit 11.12.2026 oben neben der Lupe (kal-lupe-oben)
             : window.kalMark
             ? "<span style='margin-left:16px;color:#f0a050;font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px'>" + String(window.kalMark).replace(/</g, "&lt;") + "</span>"
               + "<button onclick='kalMarkAufheben()' title='Markierung aufheben' style='background:none;border:none;color:#f0a050;cursor:pointer;font-size:18px;font-weight:500;padding:0;margin-left:8px;flex-shrink:0'>X</button>"
-            : "<span onclick='kalGanttSucheAuf()' title='Suche nach Produktion' style='cursor:pointer;flex-shrink:0;margin-left:16px;line-height:0'>" + "<svg width='20' height='20' viewBox='0 0 16 16' fill='none' stroke='#eaeaea' stroke-width='1.6' style='display:block'><circle cx='6.8' cy='6.8' r='4.6'/><line x1='10.4' y1='10.4' x2='14.6' y2='14.6' stroke-linecap='round'/></svg>" + "</span>")
-        + "<span id='kal-alle-btn' onclick='kalAlleToggle()' title='" + (window.kalAlle ? "Alle Produktionen anzeigen" : "Nur laufende Produktionen anzeigen") + "' style='cursor:pointer;flex-shrink:0;margin-left:14px;font-size:13px;font-weight:bold;letter-spacing:0.05em;color:" + (window.kalAlle ? "#ececec" : "#5c5c5c") + "'>ALLE</span>";
+            : "")   // Lupe seit 11.12.2026 oben rechts neben SPIELPLAN (kalLupeOben)
+        // AB SAISONANFANG hinten in der Zeile; reicht der Platz nicht, rutscht es eine Zeile hoeher (kalAlleUmbruch)
+        + "<span id='kal-alle-btn' onclick='kalAlleToggle()' title='" + (window.kalAlle ? "Alle Produktionen anzeigen" : "Nur laufende Produktionen anzeigen") + "' style='cursor:pointer;flex-shrink:0;margin-left:14px;font-size:13px;font-weight:bold;letter-spacing:0.05em;color:" + (window.kalAlle ? "#ececec" : "#5c5c5c") + "'>AB SAISONANFANG</span>";
       var zi = window.kalUebZ || 0;
       var k = "cursor:pointer;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;height:22px;width:24px;box-sizing:border-box;border:1px solid #1a6a6a;border-radius:3px;color:#63f0f0;font-weight:bold;font-size:16px;";
       return b + "<span onclick='kalUebZoom(-1)' title='Mehr Tage (bis 3 Monate)' style='" + k + "margin-left:8px;" + (zi === 2 ? "opacity:0.55;" : "") + "'>&minus;</span>"
@@ -3772,32 +4054,9 @@ function openKalender() {
         + (zi !== 2 ? "" : "<span onclick='kalUebZoom(1)' title='Weniger Tage (bis 10 Tage)' style='" + k + "margin-left:" + (zi === 0 ? 4 : 7) + "px;" + (zi === 0 ? "opacity:0.55;" : "") + "'>+</span>")
         // Zoom-Angabe nur, wenn das Fenster breit genug ist
         + ((window.innerWidth || 0) >= 1450 && !window.kalUebSuchOffen ? "<span style='margin-left:10px;font-size:13px;color:#aaa;white-space:nowrap;flex-shrink:0;width:70px'>" + ["10 Tage", "4 Wochen", "3 Monate"][zi] + "</span>" : "")
-        // Ein Datumsfeld wie in der Spielplanansicht, orangenes X loescht es wieder
-        + "<input type='date' id='kal-ueb-datum' min='" + kalUebSz().vonIso + "' max='" + kalUebSz().bisIso + "' value='" + (window.kalUebDatum || "") + "' onchange='kalUebNachWahl(this, kalUebDatumSetzen)' style='margin-left:6px;flex-shrink:0;height:30px;font-size:16px;padding:0 11px'>"
-        + (window.kalUebDatum ? "<button onclick=\"kalUebDatumSetzen('')\" title='Datum löschen' style='background:none;border:none;color:#f0a050;cursor:pointer;font-size:18px;font-weight:500;padding:0;margin-left:8px;flex-shrink:0'>X</button>" : "")
-        // Auswahl einer Produktion (Oper/Ballett, Premiere/WA der Saison), orangenes X hebt sie auf
-        + "<select id='kal-ueb-prod' onchange='kalUebNachWahl(this, kalUebProdSetzen)' title='Nur eine Produktion anzeigen' style='margin-left:12px;flex-shrink:1;min-width:70px;max-width:200px;background:#181818;border:1px solid #333;color:" + (window.kalUebProd ? "#f0a050" : "#e8e8e8") + ";height:30px;box-sizing:border-box;padding:0 8px;font-size:16px;font-weight:500;border-radius:4px;outline:none;color-scheme:dark'>"
-          + "<option value=''>Alle Produktionen</option>"
-          + P.filter(function(p) { return p.saison === kalUebSz().s && (p.kat === "Oper" || p.kat === "Ballett") && (p.typ === "Premiere" || p.typ === "WA"); })
-              .map(function(p) { return p.titel; })
-              .concat(window.kalUebProd ? [window.kalUebProd] : [])
-              .filter(function(x, i, a) { return a.indexOf(x) === i; })
-              .sort(function(a, b) { return a.localeCompare(b, "de"); })
-              .map(function(x) { var e = x.replace(/&/g, "&amp;").replace(/'/g, "&#39;"); return "<option value='" + e + "'" + (x === window.kalUebProd ? " selected" : "") + ">" + e + "</option>"; }).join("")
-          + "</select>"
-        + (window.kalUebProd ? "<button onclick=\"kalUebProdSetzen('')\" title='Auswahl aufheben' style='background:none;border:none;color:#f0a050;cursor:pointer;font-size:18px;font-weight:500;padding:0;margin-left:8px;flex-shrink:0'>X</button>" : "")
-        // Saison des Tagesplans
-        + "<select id='kal-ueb-saison' onchange='kalUebNachWahl(this, kalUebSaisonSetzen)' title='Saison' style='margin-left:8px;flex-shrink:0;background:#181818;border:1px solid #333;color:#e8e8e8;height:30px;box-sizing:border-box;padding:0 8px;font-size:16px;font-weight:500;border-radius:4px;outline:none;color-scheme:dark'>"
-          + ["26/27", "27/28"].map(function(s) { return "<option value='" + s + "'" + (s === kalUebSz().s ? " selected" : "") + ">" + s + "</option>"; }).join("")
-          + "</select>"
-        // NUR DIESE: nur sichtbar, wenn eine Produktion gewaehlt ist
-        + (window.kalUebProd || window.kalUebQ ? "<span onclick='kalUebNurDiese()' title='Andere Produktionen ausblenden' style='cursor:pointer;flex-shrink:0;margin-left:8px;display:inline-flex;align-items:center;height:24px;box-sizing:border-box;padding:0 8px;border-radius:3px;font-size:11.5px;letter-spacing:0.05em;white-space:nowrap;"
-            + (window.kalUebNur ? "color:#ffffff;background:#2c2c2c;border:1px solid #9a9a9a" : "color:#a8a8a8;background:transparent;border:1px solid #4a4a4a") + "'>NUR DIESE</span>" : "")
+        + kalFelderHtml()
         // Tagesplan: Lupe ganz rechts; Suche nach Produktionstitel hebt hervor wie das Dropdown
-        + (window.kalUebSuchOffen
-            ? "<input type='text' id='kal-ueb-suche' value='" + String(window.kalUebQ || "").replace(/'/g, "&#39;") + "' oninput='kalUebSuche(this.value)' placeholder='Produktion ...' style='margin-left:14px;flex-shrink:1;min-width:70px;width:11ch;background:#181818;border:1px solid #333;color:#f0a050;height:30px;box-sizing:border-box;padding:0 10px;font-size:15px;font-weight:500;outline:none;border-radius:4px'>"
-              + "<button onclick='kalUebSucheZu()' title='Suche löschen' style='background:none;border:none;color:#f0a050;cursor:pointer;font-size:18px;font-weight:500;padding:0;margin-left:8px;flex-shrink:0'>X</button>"
-            : "<span onclick='kalUebSucheAuf()' title='Suche nach Produktion' style='cursor:pointer;flex-shrink:0;margin-left:16px;line-height:0'>" + "<svg width='20' height='20' viewBox='0 0 16 16' fill='none' stroke='#eaeaea' stroke-width='1.6' style='display:block'><circle cx='6.8' cy='6.8' r='4.6'/><line x1='10.4' y1='10.4' x2='14.6' y2='14.6' stroke-linecap='round'/></svg>" + "</span>");
+        + "";   // Lupe seit 11.12.2026 oben rechts neben SPIELPLAN (kalLupeOben)
     }
     return "";   // Handy: (noch) kein Tagesplan
   }
@@ -3821,9 +4080,9 @@ function openKalender() {
     return a.localeCompare(b);
   });
   function tonChip(name) {
-    var on = !!(window.kalTone && window.kalTone[name]);
+    var on = !!(window.kalTone && window.kalTone[name]) && !window.kalAuswahl;
     var lbl = tonVorname[name] || name.slice(0,2);
-    return "<span onclick=\"toggleKalTon('" + name + "')\" title='" + name + "' style='display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:" + (deskKal ? "2px 7px" : "2px 6px") + ";min-width:" + (deskKal ? 37 : 32) + "px;box-sizing:border-box;border-radius:2px;border:1px solid " + (on ? "#63f0f0" : "#555") + ";color:" + (on ? "#63f0f0" : "#fff") + ";opacity:" + (on ? "1" : "0.85") + "'>" + lbl + "</span>";
+    return "<span onclick=\"toggleKalTon('" + name + "')\" title='" + name + "' style='display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:" + (deskKal ? "2px 7px" : "2px 6px") + ";min-width:" + (deskKal ? 37 : 32) + "px;box-sizing:border-box;border-radius:2px;border:1px solid " + (on ? "#63f0f0" : "#555") + ";color:" + (on ? "#63f0f0" : "#fff") + ";opacity:" + (on ? "1" : (window.kalAuswahl ? "0.55" : "0.85")) + "'>" + lbl + "</span>";   // Filter im Spielplan: wie die Kategorie-Chips abgedimmt
   }
   // Counter zaehlt nur die eigentlichen Produktionen. Der Zusatzblock kztSf
   // (Konzerte/Events/SF, der bei Namensfilter zusaetzlich eingeblendet wird)
@@ -3840,6 +4099,9 @@ function openKalender() {
     aktivN.forEach(function(n){ summe += terminAnzahl(n, prods); });
     kalCountTxt = kalCount + "/" + summe + "x";
   })();
+  // Desktop: Treffer + PB rechts in der Zeile der Kategorie-Chips, damit unten nichts umbricht
+  var kalZaehlerHtml = (!window.kalUeb ? (setTimeout(kalAlleUmbruch, 0), "") : "") + "<span id='kal-treffer' style='margin-left:auto;margin-right:-56px;align-self:flex-end;padding-bottom:3px;padding-left:12px;font-size:16px;color:#999;white-space:nowrap;flex-shrink:0'>" + (window.kalUeb && window.kalUebSuchOffen ? "" : kalCountTxt) + "</span>"
+    + "";   // PB aktual. seit 11.12.2026 nur noch im UEBER des Kalenders (neben dem Titel)
   var tonRow = "<div style='position:relative;display:flex;gap:6px;flex-wrap:nowrap;margin-top:12px;font-size:" + (deskKal ? 16 : 14) + "px;align-items:center'>"
     + allTon.map(tonChip).join("")
     + (deskKal ? uebBtn() : "")
@@ -3849,10 +4111,9 @@ function openKalender() {
     // Desktop: Trefferzahl rechts, mit kleinem Abstand vor dem Stand der Probenplaene (seit 20.11.2026),
     // rechts buendig unter SPIELPLAN der Stand der Probenplaene (wie in der
     // Datumszeile der Hauptansicht). Mobil unveraendert.
+    // Desktop (seit 11.12.2026): Trefferzahl und Stand der Probenplaene eine Zeile hoeher (kalZaehlerHtml)
     + (deskKal
-        // Zaehler bei offener Tagesplan-Suche ausblenden (Platz)
-        ? "<span style='margin-left:auto;padding-left:12px;font-size:16px;color:#999;white-space:nowrap;flex-shrink:0'>" + (window.kalUeb && window.kalUebSuchOffen ? "" : kalCountTxt) + "</span>"
-          + "<span id='pb-kal' style='margin-left:16px;font-size:13.5px;color:#7a7a7a;white-space:nowrap;flex-shrink:0'>" + ((document.getElementById("pb-kopf") || {}).textContent || "") + "</span>"
+        ? ""
         : "<span style='margin-left:auto;padding-left:12px;padding-right:max(0px, env(safe-area-inset-right));font-size:14px;color:#999;white-space:nowrap;flex-shrink:0'>" + kalCountTxt + "</span>")
     + "</div>"
     // Handy (seit 27.11.2026): eigene Zeile GANTT | TAGESPLAN, im Tagesplan Zoom und rechts HEUTE; Zaehler bleibt in der Namenszeile
@@ -3874,7 +4135,7 @@ function openKalender() {
             })() : "")
           // Gantt (seit 29.11.2026): ALLE links neben HEUTE als reiner Schriftzug; an = weiss (alle Produktionen),
           // aus = ausgegraut (nur laufende, Standard)
-          + (an ? "" : "<span id='kal-alle-btn' onclick='kalAlleToggle()' title='" + (window.kalAlle ? "Alle Produktionen anzeigen" : "Nur laufende Produktionen anzeigen") + "' style='cursor:pointer;flex-shrink:0;margin-left:auto;display:inline-flex;align-items:center;height:24px;padding:0 10px 0 6px;font-size:12px;font-weight:bold;letter-spacing:0.05em;color:" + (window.kalAlle ? "#ececec" : "#5c5c5c") + ";-webkit-tap-highlight-color:transparent'>ALLE</span>")
+          + (an && !window.kalAuswahl ? "" : window.kalAuswahl ? "<span onclick='kalAuswahlAus()' title='Auswahl aus dem Spielplan aufheben' style='cursor:pointer;flex-shrink:0;margin-left:auto;display:inline-flex;align-items:center;height:24px;box-sizing:border-box;padding:0 8px;margin-right:6px;border:1px solid #8a5a2a;border-radius:3px;color:#f0a050;font-size:12px;font-weight:bold;letter-spacing:0.05em;white-space:nowrap;-webkit-tap-highlight-color:transparent'>AUSWAHL&nbsp;X</span>" : "<span id='kal-alle-btn' onclick='kalAlleToggle()' title='" + (window.kalAlle ? "Alle Produktionen anzeigen" : "Nur laufende Produktionen anzeigen") + "' style='cursor:pointer;flex-shrink:0;margin-left:auto;display:inline-flex;align-items:center;height:24px;padding:0 10px 0 6px;font-size:12px;font-weight:bold;letter-spacing:0.05em;color:" + (window.kalAlle ? "#ececec" : "#5c5c5c") + ";-webkit-tap-highlight-color:transparent'>SAISON</span>")
           + ("<span id='kal-heute-btn' onclick='kalHeuteKnopf()' style='visibility:hidden;cursor:pointer;flex-shrink:0;margin-left:" + (an ? "auto" : "0") + ";display:inline-flex;align-items:center;height:22px;box-sizing:border-box;padding:0 8px;font-size:11px;font-weight:bold;letter-spacing:0.03em;border:1px solid #d6935a;border-radius:11px;color:#d6935a;-webkit-tap-highlight-color:transparent'>HEUTE</span>")   // seit 29.11.2026 auch im Handy-Gantt
           
           + "</div>";
@@ -3962,7 +4223,7 @@ function openKalender() {
   var zoomBtn = ZOOM
     ? "<button onclick='kalZoomTo(null)' style='background:#1c1c1c;border:1px solid #63f0f0;border-radius:3px;color:#ffffff;font-size:12px;cursor:pointer;padding:2px 10px;position:relative;top:-3px;vertical-align:middle'>&#8594; Jahresansicht</button>"
     : "";
-  var hint = "<span onclick=\"document.getElementById('kalender-modal').style.display='none';var hb=document.getElementById('kal-hbar');if(hb)hb.style.display='none'\" title='Zur Hauptansicht' class='sp-btn' "
+  var hint = "<span onclick=\"window.kalAuswahl=null;document.getElementById('kalender-modal').style.display='none';var hb=document.getElementById('kal-hbar');if(hb)hb.style.display='none'\" title='Zur Hauptansicht' class='sp-btn' "
     + "style='display:inline-flex;align-items:center;gap:5px;background:#0d2020;color:#63f0f0;"
     + "border-top:1px solid #2a5555;border-bottom:1px solid #080f0f;border-left:1px solid #1a4040;border-right:1px solid #080f0f;"
     + "border-radius:3px;font-size:11px;font-weight:bold;height:20px;box-sizing:border-box;padding:0 9px;cursor:pointer;white-space:nowrap;"
@@ -3973,10 +4234,10 @@ function openKalender() {
     + "</svg>SPIELPLAN</span>";
 
   var html = "<div class='kal-head' style='background:#141414;padding:13px 20px 13px;border-bottom:1px solid #555'>"
-    + "<button onclick=\"document.getElementById('kalender-modal').style.display='none';var hb=document.getElementById('kal-hbar');if(hb)hb.style.display='none'\" style='display:none;position:fixed;top:45px;right:13px;z-index:2100;background:#181818;border:1px solid #333;border-radius:3px;color:#f0a050;font-size:16px;cursor:pointer;padding:1px 5px;line-height:1.2'>close</button>"
-    + "<h2 style='margin:0 0 8px;font-size:18px;font-weight:500;color:#ffffff;display:flex;align-items:flex-end'><span onclick=\"window.open('https://www.opernhaus.ch/spielplan/kalendarium/','_blank')\" style='white-space:nowrap;cursor:pointer;line-height:1'>KALENDER" + (deskKal ? " " + (window.kalUeb ? kalUebSz().s : "26/27") : "") + "</span><a href='https://backstage.opernhaus.ch/content/news/archive/6388d94ef2be791bc1c6215f/articles/0' target='_blank' rel='noopener noreferrer' title='OHZ Backstage' class=\"bs-btn\" style='display:inline-flex;align-items:center;justify-content:center;margin-left:" + (deskKal ? 20 : 12) + "px;background:#2e2a63;color:#82ebf0;border-top:1px solid #4a4590;border-bottom:1px solid #14122e;border-left:1px solid #3a3578;border-right:1px solid #14122e;border-radius:3px;height:20px;box-sizing:border-box;padding:0 8px;font-size:11px;font-weight:bold;letter-spacing:0.06em;text-decoration:none;flex-shrink:0;position:relative;top:1px;-webkit-tap-highlight-color:transparent'><span class=\"bs-mob\">OHZ</span><span class=\"bs-desk\">PROBENPLAN</span></a><span id=\"kal-hilfe-btn\" onclick=\"kalHilfeZeigen()\" title=\"Kurzanleitung Kalender\"" + (deskKal ? " class='kal-ueber'>ÜBER" : ">?") + "</span><a href=\"https://www.opernhaus.ch\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"ohz-logo\" style=\"margin-left:calc(32% - 55px);text-decoration:none\"><span class=\"ohz-txt\">OPERNHAUS Z&Uuml;RICH</span><span class=\"bild-ton\">TON &amp; BILD</span></a>" + (deskKal ? "" : "<span id='kal-mob-lupe' onclick='" + (window.kalUeb ? "kalUebSucheAuf()" : "kalGanttSucheAuf()") + "' title='Produktion suchen' style='margin-left:auto;cursor:pointer;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;width:34px;height:28px;align-self:center;position:relative;top:4.5px;-webkit-tap-highlight-color:transparent'><svg width='19' height='19' viewBox='0 0 16 16' fill='none' stroke='#b4b4b4' stroke-width='1.5' style='display:block'><circle cx='6.8' cy='6.8' r='4.6'/><line x1='10.4' y1='10.4' x2='14.6' y2='14.6' stroke-linecap='round'/></svg></span>") + "<span id='kal-sp-wrap' style='margin-left:auto;position:relative;top:2px" + (deskKal ? ";visibility:hidden" : "") + "'>" + hint + "</span></h2>"
+    + "<button onclick=\"window.kalAuswahl=null;document.getElementById('kalender-modal').style.display='none';var hb=document.getElementById('kal-hbar');if(hb)hb.style.display='none'\" style='display:none;position:fixed;top:45px;right:13px;z-index:2100;background:#181818;border:1px solid #333;border-radius:3px;color:#f0a050;font-size:16px;cursor:pointer;padding:1px 5px;line-height:1.2'>close</button>"
+    + "<h2 style='margin:0 0 8px;font-size:18px;font-weight:500;color:#ffffff;display:flex;align-items:flex-end'><span onclick=\"window.open('https://www.opernhaus.ch/spielplan/kalendarium/','_blank')\" style='white-space:nowrap;cursor:pointer;line-height:1'>KALENDER" + (deskKal ? " " + kalUebSz().s : "") + "</span><a href='https://backstage.opernhaus.ch/content/news/archive/6388d94ef2be791bc1c6215f/articles/0' target='_blank' rel='noopener noreferrer' title='OHZ Backstage' class=\"bs-btn\" style='display:inline-flex;align-items:center;justify-content:center;margin-left:" + (deskKal ? 20 : 12) + "px;background:#2e2a63;color:#82ebf0;border-top:1px solid #4a4590;border-bottom:1px solid #14122e;border-left:1px solid #3a3578;border-right:1px solid #14122e;border-radius:3px;height:20px;box-sizing:border-box;padding:0 8px;font-size:11px;font-weight:bold;letter-spacing:0.06em;text-decoration:none;flex-shrink:0;position:relative;top:1px;-webkit-tap-highlight-color:transparent'><span class=\"bs-mob\">OHZ</span><span class=\"bs-desk\">PROBENPLAN</span></a><span id=\"kal-hilfe-btn\" onclick=\"kalHilfeZeigen()\" title=\"Kurzanleitung Kalender\"" + (deskKal ? " class='kal-ueber'>ÜBER" : ">?") + "</span><a href=\"https://www.opernhaus.ch\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"ohz-logo\" style=\"margin-left:calc(32% - 55px);text-decoration:none\"><span class=\"ohz-txt\">OPERNHAUS Z&Uuml;RICH</span><span class=\"bild-ton\">TON &amp; BILD</span></a>" + (deskKal ? "" : "<span id='kal-mob-lupe' onclick='" + (window.kalUeb ? "kalUebSucheAuf()" : "kalGanttSucheAuf()") + "' title='Produktion suchen' style='margin-left:auto;cursor:pointer;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;width:34px;height:28px;align-self:center;position:relative;top:4.5px;-webkit-tap-highlight-color:transparent'><svg width='19' height='19' viewBox='0 0 16 16' fill='none' stroke='#b4b4b4' stroke-width='1.5' style='display:block'><circle cx='6.8' cy='6.8' r='4.6'/><line x1='10.4' y1='10.4' x2='14.6' y2='14.6' stroke-linecap='round'/></svg></span>") + "<span id='kal-sp-wrap' style='margin-left:auto;position:relative;top:2px" + (deskKal ? ";visibility:hidden" : "") + "'>" + hint + "</span></h2>"
     + ""
-    + legend + tonRow + "</div>"
+    + (deskKal ? legend.slice(0, -6) + kalZaehlerHtml + "</div>" : legend) + tonRow + "</div>"
     + "<div style='padding:0 " + (deskKal ? 20 : 6) + "px 60px;position:relative'>"
     + ((deskKal || !ZOOM) ? "" :
        // Monatsanzeige ueber der Titelspalte, folgt dem horizontalen Scroll
@@ -4063,6 +4324,7 @@ function openKalender() {
   }
   window.START_KAL = START; window.TOTAL_KAL = TOTAL;
   kalSucheRestore();
+  if (!window.kalSuchQ && window.kalUebProd) setTimeout(function() { if (!window.kalUeb) kalMarkiere(window.kalUebProd); }, 0);   // Gantt: gewaehlte Produktion markieren
   document.getElementById("kalender-modal").style.display = "block";
   // Duenne Hilfslinie, die dem Mauszeiger folgt (nur Desktop, kein Touch)
   (function() {
@@ -4716,6 +4978,7 @@ function kalAufLeiste(x, y) {
   return y >= r.top && y <= r.bottom && x > lr;
 }
 function kalBereichZoom(x1, x2) {
+  var exakt = !!window.kalBereichExakt;
   var scale = document.getElementById("kal-scale");
   var hs = document.getElementById("kal-hscroll");
   if (!scale || !hs) return;
@@ -4752,10 +5015,11 @@ function kalBereichZoom(x1, x2) {
     if (window.START_KAL) {
       var hD = new Date(); hD.setHours(0,0,0,0);
       var fH2 = (hD - window.START_KAL) / 86400000 / (window.TOTAL_KAL || 364);
-      if (fH2 >= 0 && fH2 <= 1 && Math.abs(a1 - fH2) < 0.035) {
+      if (!exakt && fH2 >= 0 && fH2 <= 1 && Math.abs(a1 - fH2) < 0.035) {
         vorlauf = Math.max(90, (hs2.clientWidth - labelW()) * 0.28);
       }
     }
+    if (exakt) vorlauf = labelW() * eff + 4;   // Datumsbereich: erster Tag direkt rechts der Titelspalte
     hs2.scrollLeft = Math.max(0, labelW() * eff + a1 * breite - vorlauf);
     if (window.kalHalteOben) window.kalHalteOben();
     if (window.kalHbarSync) window.kalHbarSync();
@@ -4902,6 +5166,13 @@ function kalToggleScale(ev) {
   if (typeof requestAnimationFrame !== "undefined") {
     requestAnimationFrame(function() { requestAnimationFrame(zentrieren); });
   } else { zentrieren(); }
+}
+function kalGanttZoomReset() {
+  window.kalUebDatum = ""; window.kalUebBis = ""; window.kalUebSel = null;
+  window.kalZoom = null; window.kalZoomTage = null; window.kalFokusZeile = null;
+  window.kalScale = kalBasisScale();
+  if (typeof kalPopSchliessen === "function") kalPopSchliessen();
+  openKalender();
 }
 function kalZoomTo(y, m) {
   window.kalZoomTage = null;
@@ -5174,14 +5445,29 @@ function kalUebNachWahl(el, fn) {
   if (kalUebWahlTimer) clearTimeout(kalUebWahlTimer);
   kalUebWahlTimer = setTimeout(function() { kalUebWahlTimer = null; fn(v); }, 30);
 }
-function kalUebDatumSetzen(v) {
+function kalUebBisSetzen(v) { window.kalUebBis = v || ""; kalUebDatumSetzen(window.kalUebDatum || "", true); }
+function kalUebDatumSetzen(v, nurBis) {
+  if (!v && !nurBis) window.kalUebBis = "";             // X loescht von und bis
+  if (window.kalUebBis && v && window.kalUebBis < v) window.kalUebBis = "";
+  var bis = window.kalUebBis || "";
+  if (!window.kalUeb) {   // Gantt: von - bis zeigen (nur von: 4 Wochen), X = ganze Saison (seit 11.12.2026)
+    window.kalUebDatum = v || ""; window.kalUebSel = v || null;
+    if (!v && !bis) { kalGanttZoomReset(); return; }
+    var a = v || bis, e = bis;
+    if (!e) { var d = new Date(a + "T12:00:00"); d.setDate(d.getDate() + 27); e = kalUebIso(d); }
+    window.kalScale = kalBasisScale(); window.kalZoom = null; window.kalZoomTage = null;
+    openKalender(); kalBereichDatum(a, e); return;
+  }
+  // Tagesplan mit von - bis: kleinste Zoomstufe, die den Zeitraum zeigt
+  if (v && bis) { var tg = Math.round((new Date(bis) - new Date(v)) / 86400000) + 1; window.kalUebZ = tg <= 10 ? 0 : (tg <= 28 ? 1 : 2); }
   window.kalUebDatum = v || ""; window.kalUebSel = v || null; window.kalUebZu = false;
   var sc = document.getElementById("kal-ueb-scroll"), y = sc ? sc.scrollTop : 0;
   openKalender(); kalUebHeuteScroll(v || null);
   sc = document.getElementById("kal-ueb-scroll"); if (sc) sc.scrollTop = y;
 }
 function kalUebSaisonSetzen(s) {
-  window.kalUebSaison = s; window.kalUebProd = ""; window.kalUebNur = false; window.kalUebDatum = ""; window.kalUebSel = null;
+  window.kalUebSaison = s; window.kalUebProd = ""; window.kalUebNur = false; window.kalUebDatum = ""; window.kalUebBis = ""; window.kalUebSel = null;
+  if (!window.kalUeb) { window.kalScale = kalBasisScale(); window.kalZoom = null; window.kalZoomTage = null; openKalender(); return; }
   openKalender(); kalUebHeuteScroll();
 }
 function kalUebProdSetzen(v) { window.kalUebProd = v || ""; if (!v && !window.kalUebQ) window.kalUebNur = false; openKalender(); }
@@ -5241,10 +5527,11 @@ function kalUebReset() {
 }
 function kalUebToggle() { window.kalUeb = !window.kalUeb; window.kalUebSel = null; openKalender(); if (window.kalUeb) kalUebHeuteScroll(); else if (!istDeskKal()) kalHeuteMob(); }
 function kalOpenDetail(idx) {
+  window.kalAuswahl = null;
   document.getElementById("kalender-modal").style.display = "none";
   if (idx != null && idx > -1 && P[idx]) { activeIndex = idx; showDetail(P[idx]); }
 }
-function toggleKalKat(k) { window.kalKats[k] = !window.kalKats[k]; openKalender(); }
+function toggleKalKat(k) { if (window.kalAuswahl) { kalAuswahlAus(); return; } window.kalKats[k] = !window.kalKats[k]; openKalender(); }
 // Handy-Gantt (seit 29.11.2026): Suchfeld ueber der Zeile Oper/Bal/... wie im Tagesplan
 function kalGanttSucheAuf() {
   window.kalSuchOffen = true; window.kalMark = ""; openKalender();
@@ -5325,8 +5612,9 @@ function kalMarkiere(q) {
     }
   }
 }
-function kalTonAktiv() { var a = []; for (var k in window.kalTone) if (window.kalTone[k]) a.push(k); return a; }
+function kalTonAktiv() { if (window.kalAuswahl) return []; var a = []; for (var k in window.kalTone) if (window.kalTone[k]) a.push(k); return a; }
 function toggleKalTon(n) {
+  if (window.kalAuswahl) { kalAuswahlAus(); return; }
   if (!window.kalTone) window.kalTone = {};
   if (window.kalTone[n]) { delete window.kalTone[n]; }
   else { delete window.kalTone[n]; window.kalTone[n] = true; }
@@ -5345,7 +5633,7 @@ filterAktuell();
       <p style="margin-top:22px;margin-bottom:2px"><strong style="color:#7fcfcf;font-weight:500;letter-spacing:0.04em">Spielplan</strong></p>
       <p style="margin-top:10px"><strong style="color:#fff">Suche</strong> durchsucht alle Felder gleichzeitig – Teilbegriffe genügen. <em style="color:#9a9a9a">(Mobil: Lupe)</em></p>
       <p style="margin-top:10px"><strong style="color:#fff">Filter</strong> sind frei kombinierbar: PRM, WA, Oper, Bal, Kzt, SF, Event sowie die zuständige Tonperson (Do … Le). Kein Filter: alle Produktionen ohne Events.</p>
-      <p style="margin-top:10px"><strong style="color:#fff">Datum</strong> zeigt ab dem gewählten Tag <em style="color:#9a9a9a">(Desktop: von – bis)</em>. X setzt zurück.</p>
+      <p style="margin-top:10px"><strong style="color:#fff">Datum</strong> zeigt ab dem gewählten Tag <em style="color:#9a9a9a">(Desktop: von – bis)</em>. Mit von – bis stehen oben alle Vorstellungen und Proben des Zeitraums, provisorische mit «prov.», ab 5 Einträgen aufklappbar. X setzt zurück.</p>
       <p style="margin-top:10px"><strong style="color:#fff">1.TE / 1.VST</strong> sortiert nach 1. Technischer Einrichtung bzw. 1. Vorstellung (Prem/WA).</p>
       <p style="margin-top:10px"><strong style="color:#fff">Aktuell</strong> zeigt alle ab heute noch laufenden Produktionen (ohne Events), dazu heutige Vorstellungen und Proben. Produktionen mit mehr als sechs Wochen Spielpause rutschen an ihre Wiederaufnahme-Position und bekommen das Kürzel <strong style="color:#fff">WAnS</strong>.</p>
       <p style="margin-top:10px">Als Produktionszeitraum gilt die 1. TE bis zur letzten Vorstellung.</p>
@@ -5357,7 +5645,7 @@ filterAktuell();
       <p style="margin-top:4px"><strong style="color:#fff">DRIVE</strong> – geteilter Google-Drive-Ordner der Tonabteilung für grössere Dateien.</p>
       <p style="margin-top:4px"><strong style="color:#fff">NOTES</strong> – Notizen-App. Dateien/Fotos bis 7 MB lassen sich dort teilen.</p>
       <p style="margin-top:4px"><strong style="color:#fff">Menü</strong> – Über, Kontakte, Orch.Proberaum KP, Besetzung-Screen, Vimeo, Audioeinführungen, Podcasts.</p>
-      <p style="margin-top:4px"><strong style="color:#fff">GANTT / TAGESPLAN</strong> – öffnet den Kalender.</p>
+      <p style="margin-top:4px"><strong style="color:#fff">GANTT / TAGESPLAN</strong> – öffnet den Kalender. Desktop: Zeitraum, Filter und Suche aus dem Spielplan werden übernommen.</p>
       <p style="margin-top:10px"><strong style="color:#fff">Kontakte</strong> (Menü): interne Mailadressen und Büronummern des OHZ, nur mit Passwort.</p>
       <p style="margin-top:10px">Kalender, Notizen, TONDOKU und Logbuch haben je eine eigene Kurzanleitung.</p>
       <p style="margin-top:22px;margin-bottom:2px"><strong style="color:#7fcfcf;font-weight:500;letter-spacing:0.04em">Technik &amp; Datenschutz</strong></p>
@@ -5365,8 +5653,8 @@ filterAktuell();
       <p style="margin-top:10px">Einträge und Anhänge von Notizen, Logbuch und Ton-Doku liegen verschlüsselt bei Firebase/Google (Server Belgien), nur temporär und jederzeit löschbar – nicht im Code auf GitHub. Die Kontakt-Datenbank liegt passwortgeschützt auf Google Drive und wird nach Passworteingabe lokal auf dem Gerät gespeichert. Bei Passwortänderung oder Geräte-/Browserwechsel braucht es eine neue Freigabe. Alle Übertragungen sind TLS-verschlüsselt.</p>
       <p style="margin-top:22px;margin-bottom:2px"><strong style="color:#7fcfcf;font-weight:500;letter-spacing:0.04em">Quellen</strong></p>
       <p style="margin-top:4px">Die Daten basieren auf den Spielplanunterlagen der Technischen Direktion, des KBB und der Website des Opernhauses. Kurzfristige Änderungen sind evtl. noch nicht berücksichtigt, werden aber kontinuierlich aktualisiert. Diese WebApp ist als Hilfsmittel für den Produktionsalltag gedacht. Für die Richtigkeit, Vollständigkeit und Aktualität der Inhalte wird keine Gewähr übernommen.</p>
-      <p style="margin-top:20px">Feedback &amp; Support: <a href="mailto:Raphael.Paciorek@opernhaus.ch?subject=SPiELPLAN_iNFO_OHZ v_ton_sp_gh_a_111226_0958" style="color:inherit;text-decoration:underline">Raphael.Paciorek@opernhaus.ch</a></p>
-      <p style="color:#888;margin-top:8px">v_ton_sp_gh_a_111226_0958</p>
+      <p style="margin-top:20px">Feedback &amp; Support: <a href="mailto:Raphael.Paciorek@opernhaus.ch?subject=SPiELPLAN_iNFO_OHZ v_ton_sp_gh_a_111226_1219" style="color:inherit;text-decoration:underline">Raphael.Paciorek@opernhaus.ch</a></p>
+      <p style="color:#888;margin-top:8px">v_ton_sp_gh_a_111226_1219</p>
       <p class="pb-stand-rm" style="color:#888;margin-top:2px">PB aktual. 03.12.2026 (KW50-51)</p>
       </div>
   </div>
@@ -5377,7 +5665,7 @@ filterAktuell();
   <div id="kal-hilfe" onclick="if(event.target===this)kalHilfeSchliessen()">
     <div>
       <button onclick="kalHilfeSchliessen()" style="background:#181818;border:1px solid #333;border-radius:3px;color:#f0a050;cursor:pointer;font-size:15px;line-height:1.2;padding:1px 5px;float:right;position:sticky;top:0;z-index:10">close</button>
-      <h3>Kalender</h3>
+      <h3>Kalender<span class="kh-desk-i pb-stand-titel" style="color:#888;font-size:13.5px;font-weight:normal;letter-spacing:0;margin-left:14px">PB aktual. 03.12.2026 (KW50-51)</span></h3>
       <p>Zwei Ansichten: <b>GANTT</b> (ganze Saison, eine Zeile pro Produktion) und <b>TAGESPLAN</b> (Zeitraster 8–24 Uhr). Filter Oper/Bal/Kzt/SF/Evt und Tonperson wie im Spielplan.</p>
       <div class="kh-mob">
       <p style="margin:16px 0 6px;color:#7fcfcf">Gantt</p>
@@ -5387,7 +5675,7 @@ filterAktuell();
       <p><b>1.TE / 1.VST</b> sortiert die Zeilen.</p>
       <p><b>Lupe</b> sucht eine Produktion und markiert ihre Zeile.</p>
       <p><b>HEUTE</b> erscheint, wenn die Heute-Linie aus der Sicht ist, und springt zurück.</p>
-      <p><b>ALLE:</b> grau = nur laufende Produktionen, weiss = alle.</p>
+      <p><b>SAISON:</b> grau = nur laufende Produktionen, weiss = alle ab Saisonanfang.</p>
       <p style="margin:16px 0 6px;color:#7fcfcf">Tagesplan</p>
       <p><b>Zoom</b> mit − / + und Reset: 3 / 7 / 20 Tage.</p>
       <p><b>Tag antippen</b> zeigt darunter alle Termine dieses Tages.</p>
@@ -5402,13 +5690,16 @@ filterAktuell();
       <p><b>PopUp:</b> Klick auf einen Terminstrich zeigt die Details des Tages. Tooltips beim Darüberfahren.</p>
       <p><b>Titel</b> anklicken öffnet das Panel.</p>
       <p><b>1.TE / 1.VST</b> sortiert die Zeilen.</p>
-      <p><b>Lupe</b> öffnet rechts daneben ein Suchfeld. Ein Treffer markiert die Zeile der Produktion.</p>
+      <p><b>Lupe</b> (oben neben SPIELPLAN) öffnet ein Suchfeld. Ein Treffer markiert die Zeile der Produktion.</p>
+      <p><b>zoom reset</b> führt aus dem Zoom zurück zur ganzen Saison.</p>
+      <p><b>Datum von – bis</b> zeigt diesen Zeitraum, <b>Produktion</b> markiert ihre Zeile, <b>NUR DIESE</b> zeigt nur sie, <b>Saison</b> wechselt die Spielzeit.</p>
       <p><b>HEUTE</b> erscheint, wenn die Heute-Linie aus der Sicht ist, und springt zurück.</p>
       <p><b>Zeitraum / Termine:</b> Balken oder Einzeltermine, auch per Rechtsklick.</p>
-      <p><b>ALLE:</b> grau = nur laufende Produktionen, weiss = alle.</p>
+      <p><b>AB SAISONANFANG:</b> grau = nur laufende Produktionen, weiss = alle ab Saisonanfang.</p>
+      <p><b>FILTER IM SPIELPLAN X:</b> Der Kalender zeigt nur, was im Spielplan gefiltert ist, inklusive Zeitraum. X oder ein Chip hebt das auf.</p>
       <p style="margin:16px 0 6px;color:#7fcfcf">Tagesplan</p>
       <p><b>Zoom</b> mit − / + und Reset: 10 / 28 / 91 Tage.</p>
-      <p><b>Datum</b> springt zum gewählten Tag, <b>Saison</b> wechselt die Spielzeit.</p>
+      <p><b>Datum von – bis</b> springt zum Zeitraum, <b>Saison</b> wechselt die Spielzeit.</p>
       <p><b>Tag anklicken</b> zeigt darunter alle Termine dieses Tages.</p>
       <p><b>Uhrzeiten:</b> Proben und 1.TE mit Beginn und Ende laut Probenplan. Vorstellungen mit Ende laut Plan, wo bekannt. Sonst ist das Ende <i>kursiv</i> – aus der Dauer berechnet, also ein ca.-Wert.</p>
       <p><b>KW:</b> Kalenderwochen stehen bei den Tagen.</p>
@@ -5421,7 +5712,7 @@ filterAktuell();
       <p style="margin:0 0 4px"><span style="display:inline-block;width:9px;height:9px;background:#a59b57;border-radius:1px;margin-right:9px;vertical-align:middle"></span>Proben (laut Saison- oder Monatsplan provisorisch)</p>
       <p style="margin:0 0 4px"><span style="display:inline-block;width:9px;height:9px;background:#ffffff;border-radius:1px;margin-right:9px;vertical-align:middle"></span><span class="kh-desk-i">1. </span>Vorstellung (Prem / WA)</p>
       <p style="margin:0"><span style="display:inline-block;width:9px;height:9px;background:#63f0f0;border-radius:1px;margin-right:3px;vertical-align:middle"></span><span style="display:inline-block;width:9px;height:9px;background:#5aaef5;border-radius:1px;margin-right:9px;vertical-align:middle"></span>Vorstellungen Oper / Ballett</p>
-      <p id="pb-stand" style="color:#888;margin-top:16px">PB aktual. 03.12.2026 (KW50-51)</p>
+      <p id="pb-stand" class="kh-mob" style="color:#888;margin-top:16px">PB aktual. 03.12.2026 (KW50-51)</p>
     </div>
   </div>
   <div id="kal-pop" onclick="kalPopKlick()"></div>
