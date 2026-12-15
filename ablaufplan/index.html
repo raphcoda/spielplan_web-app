@@ -999,6 +999,12 @@
     -webkit-tap-highlight-color:transparent;
   }
   .movebtn:disabled{ opacity:.2; cursor:default; }
+  @media (max-width:699px){ .movebtn:not(:disabled){ opacity:.85; } }   /* Handy: ▲▼ etwas heller (seit v265) */
+  /* seit v266: ▲ ▼ ✕ deutlicher (Handy und Desktop): heller (#a8a8a8, voll deckend), ✕ etwas grösser */
+  .side-actions .movebtn:not(:disabled){ opacity:1; color:#a8a8a8; font-size:20px; }
+  .side-actions .movebtn:disabled{ opacity:.22; }
+  .side-actions .delbtn{ opacity:.9; color:#a8a8a8; font-size:14px; font-weight:600; padding:6px 7px; }
+  @media (hover:hover){ .side-actions .movebtn:not(:disabled):hover, .side-actions .delbtn:hover{ color:#fff; } }
   .delbtn{
     background:none;
     border:none;
@@ -1393,7 +1399,7 @@
   .ts-group-2{ border-top:6px solid var(--bg); } /* deutliche Trennung obere/untere Hälfte */
   .ts-row{
     display:grid;
-    grid-template-columns:88px 1fr;
+    grid-template-columns:94px 1fr;   /* v268: 94 statt 88, damit „Audiofields“ in den Knopf passt */
     align-items:center;
     min-height:48px;
     border-top:1px solid var(--line);
@@ -1414,6 +1420,10 @@
   .ts-btn.on{ border-color:var(--accent); color:var(--accent); background:transparent; }
   .ts-vals{ display:flex; flex-direction:column; gap:6px; padding:8px 10px; min-width:0; }
   .ts-inline-fields{ display:flex; gap:8px; }
+  .ts-trio{ display:flex; flex-wrap:nowrap; align-items:center; gap:10px; margin-bottom:2px; }   /* Cam BT: Gain · WB · Preset immer in einer Zeile */
+  .ts-mini{ display:flex; align-items:center; gap:5px; flex:1 1 0; min-width:0; }
+  .ts-mini > span{ font-size:12px; font-weight:700; color:var(--text-dim); }
+  .tech-sheet .ts-mini .ts-mini-in{ flex:1 1 auto; width:auto; min-width:40px; max-width:90px; height:26px; min-height:0; padding:0 7px; font-size:13px; font-weight:600; line-height:1; border-radius:6px; }
   .ts-inline-fields .ts-field{ flex:1 1 0; min-width:0; }
   .amp-chs{ display:flex; flex-direction:column; gap:5px; }
   .amp-row{ display:flex; flex-wrap:wrap; gap:5px; }
@@ -1483,7 +1493,7 @@
   .bv-row .bp-btn, .bv-row .foto-btn{ height:28px; width:44px; min-width:0; padding:0; border-radius:6px; font-size:13px; font-weight:700; letter-spacing:0; }   /* Handy: gleich hoch wie Ja/Nein */
   .bv-row .foto-btn svg{ width:18px; height:18px; }
   .bp-pop{
-    position:absolute; right:0; top:100%; margin-top:2px; z-index:8; width:min(390px, 100%); max-height:70vh; overflow:auto;
+    position:absolute; left:50%; transform:translateX(-50%); top:100%; margin-top:2px; z-index:8; width:min(390px, 100%); max-height:70vh; overflow:auto;   /* seit v267 mittig in der Spalte */
     background:var(--surface); border:1px solid var(--line); border-radius:12px; box-shadow:0 14px 40px rgba(0,0,0,.6); padding:12px;
   }
   .bp-pop h4{ margin:0 0 8px; font-size:14px; font-weight:700; color:var(--text); }
@@ -1505,6 +1515,22 @@
   .bp-acts button.warn{ border-color:var(--warn); color:var(--warn); background:transparent; }
   .bp-acts button[data-bp="view"]{ border-color:var(--ka); color:var(--ka); background:transparent; }   /* seit v246: Ansehen und Planname deutlicher (türkis) */
   .bp-pop .bp-file .bp-name{ color:var(--ka); font-weight:700; }
+  /* seit v267: Planliste oben, Titel gross und anklickbar, Knöpfe klein daneben, Ablagefläche unten */
+  .bp-pop .bp-head h4 .bp-tot{ margin-left:8px; font-size:13px; font-weight:600; color:var(--text-dim); }
+  .bp-pop .bp-row{ margin-top:6px; padding:6px 0; gap:10px; }
+  .bp-pop .bp-row + .bp-row{ border-top:1px solid var(--line); }
+  .bp-pop .bp-row .bp-name{ flex:1 1 auto; min-width:max-content; background:none; border:none; padding:0; text-align:left; font:inherit; font-size:14px; font-weight:700; line-height:1.3; color:var(--ka); cursor:pointer; white-space:nowrap; }
+  .bp-pop .bp-row .bp-name:hover{ text-decoration:underline; }
+  .bp-pop .bp-row .bp-acts{ flex:0 0 auto; margin:0; gap:6px; }
+  .bp-pop .bp-row .bp-acts button{ height:24px; font-size:11px; padding:0 8px; }
+  .bp-pop .bp-row .bp-acts .bp-view{ border-color:var(--ka); color:var(--ka); background:transparent; }
+  .bp-pop .bp-row .bp-acts .bp-ico{ width:34px; height:28px; padding:0; display:flex; align-items:center; justify-content:center; }   /* seit v267: Auge / Mülleimer */
+  .bp-pop .bp-row .bp-acts .bp-ico svg{ width:18px; height:18px; display:block; }
+  .bp-pop .bp-row .bp-acts .bp-del{ border-color:transparent; color:var(--text-dim); background:transparent; opacity:.7; }   /* dezent: Löschen braucht man selten */
+  .bp-pop .bp-row .bp-acts .bp-del:hover{ opacity:1; color:var(--warn); }
+  .bp-pop .bp-drop{ margin-top:12px; }
+  .bp-pop{ width:max-content; min-width:390px; max-width:calc(100vw - 24px); }   /* so breit, dass jeder Plantitel ganz in eine Zeile passt */
+  .bp-pop .bp-row .bp-acts button{ white-space:nowrap; }
   .file-view{ position:fixed; inset:0; z-index:70; background:#000; display:flex; flex-direction:column; }
   .file-view[hidden]{ display:none; }
   .fv-stage{ flex:1 1 auto; min-height:0; display:flex; align-items:center; justify-content:center; overflow:hidden; }
@@ -1706,6 +1732,16 @@
     .bv-row.mit-bp .bp-btn, .bv-row.mit-bp .foto-btn{ width:32px; }
     .bv-row.mit-bp .foto-btn svg{ width:16px; height:16px; }
   }
+  /* Stoppuhr in der Zeile (Test v269): sehr schmale Handys knapper */
+  @media (max-width: 360px){
+    .bv-row, .bv-row.mit-bp{ gap:4px; padding-left:9px; padding-right:9px; }
+    .bv-row .bv-lbl, .bv-row.mit-bp .bv-lbl{ font-size:11px; margin-right:0; }
+    .bv-row .amp-ch, .bv-row.mit-bp .amp-ch{ padding:0 6px; }
+    .bv-row .bv-right, .bv-row.mit-bp .bv-right{ gap:4px; }
+    .bv-row > .uhr .uhr-t{ padding:0 6px; font-size:12px; }
+    .bv-row > .uhr .uhr-t i{ display:none; }
+    .bv-row .bp-btn, .bv-row .foto-btn, .bv-row.mit-bp .bp-btn, .bv-row.mit-bp .foto-btn{ width:30px; }
+  }
   .deskbtn{ display:none; }
   /* Handy: Drucken und Kurzinfo („Über“) im Menü ☰ an der Stelle des Druckers (seit v216); Lupe bleibt in der Zeile */
   #infoBtn, #printArtBtn{ display:none !important; }
@@ -1762,6 +1798,7 @@
   .bp-ask .bp-ask-no{ border:none; background:none; color:var(--text-dim); }
   .bp-ask-max{ font-size:12px; color:var(--text-dim); }
   .bp-pop .bp-file + .bp-acts + .bp-file{ margin-top:12px; padding-top:10px; border-top:1px solid var(--line); }
+  .bp-pop .bp-file + .bp-acts + .bp-row{ border-top:1px solid var(--line); }
   .fv-bar .fv-nav{ flex:0 0 auto; display:flex; align-items:center; gap:4px; overflow:visible; min-width:auto; }
   .fv-bar .fv-nav[hidden]{ display:none; }
   .fv-nav b{ font-size:13px; color:#ccc; min-width:38px; text-align:center; }
@@ -1791,10 +1828,17 @@
     .foto-panel{ width:460px; border:1px solid var(--line); border-radius:16px; max-height:84vh; }
   }
   .foto-head{ display:flex; align-items:center; gap:10px; margin:0 0 12px; }
+  #fotoDlg.near, #docDlg.near{ display:block; background:rgba(0,0,0,.3); padding:0; }
+  #fotoDlg.near[hidden], #docDlg.near[hidden]{ display:none; }
+  #fotoDlg.near .foto-panel, #docDlg.near .foto-panel{ position:absolute; }
+  .foto-drop.foto-drop-unten{ margin:12px 0 4px; }
   .foto-head h3{ margin:0; font-size:16px; font-weight:700; flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .foto-head h3 span{ color:var(--text-dim); font-weight:600; font-size:13px; margin-left:4px; }
   .foto-head button{ flex:0 0 auto; background:none; border:none; font:inherit; font-size:14px; font-weight:700; color:var(--ka); cursor:pointer; padding:4px 2px; }
   .foto-head button.foto-dl{ color:var(--text-dim); font-weight:600; font-size:13px; }
+  .foto-head button.foto-dl{ display:flex; align-items:center; justify-content:center; width:32px; height:32px; padding:0; }   /* seit v267: Download-Pfeil statt „Alle herunterladen“ */
+  .foto-head button.foto-dl svg{ width:20px; height:20px; display:block; }
+  #fotoDlg.near .foto-panel, #docDlg.near .foto-panel{ width:360px; }
   .foto-add{ display:flex; gap:8px; margin:0 0 12px; }
   .foto-add button{
     flex:1 1 0; height:44px; border-radius:12px; font:inherit; font-size:15px; font-weight:800; cursor:pointer;
@@ -1812,7 +1856,7 @@
   .foto-list{ list-style:none; margin:0; padding:0; }
   .foto-item{ display:flex; align-items:center; gap:10px; padding:7px 0; border-top:1px solid var(--line); }
   .foto-thumb{
-    flex:0 0 auto; width:64px; height:48px; border-radius:7px; border:1px solid #3a3a3a; background:#2a2a2a center/cover no-repeat;
+    flex:0 0 auto; width:88px; height:66px; border-radius:7px; border:1px solid #3a3a3a; background:#2a2a2a center/cover no-repeat;
     padding:0; cursor:zoom-in; display:flex; align-items:center; justify-content:center; color:#777; font-size:11px;
   }
   .foto-cap{
@@ -1837,6 +1881,38 @@
   .foto-hint{ font-size:12px; color:var(--text-dim); margin:10px 0 0; line-height:1.4; }
   .foto-busy{ font-size:13px; color:var(--text-dim); margin:0 0 10px; }
   /* Vollbild */
+  /* Foto-Verknüpfung (seit v267) */
+  .cue-foto{ flex:0 0 auto; margin-left:auto; width:30px; height:26px; padding:0; border:none; background:none; color:var(--text-dim); opacity:.7;
+    display:flex; align-items:center; justify-content:center; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .cue-foto svg{ width:20px; height:20px; display:block; }
+  .cue-foto.on{ color:#6fd08c; opacity:1; }
+  @media (max-width:699px){ .cue-foto{ width:22px; margin-right:-2px; } }   /* Handy: schmal, damit Zeit · KA · Akt · Wo · Inspi · Kamera in eine Zeile passen */
+  #fotoLinkDlg{ position:fixed; inset:0; z-index:63; background:rgba(0,0,0,.62); display:flex; align-items:center; justify-content:center; padding:16px; }
+  #fotoLinkDlg[hidden]{ display:none; }
+  #fotoLinkDlg .fl-panel{ width:100%; max-width:640px; max-height:86vh; }
+  .fl-task{ margin:-6px 0 8px; font-size:14px; color:var(--text-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .fl-hint{ margin:0 0 10px; font-size:13px; color:var(--text-dim); }
+  .fl-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(170px, 1fr)); gap:12px; }
+  .fl-tile{ position:relative; display:flex; flex-direction:column; gap:5px; }
+  .fl-img{ width:100%; aspect-ratio:4/3; border-radius:10px; border:2px solid #3a3a3a; background:#2a2a2a center/cover no-repeat; padding:0; cursor:pointer; color:#777; font-size:13px; }
+  .fl-img:hover{ border-color:var(--ka); }
+  .fl-tile.on .fl-img{ border-color:#6fd08c; box-shadow:0 0 0 2px #6fd08c; }
+  .fl-zoom{ position:absolute; top:6px; right:6px; width:32px; height:32px; border-radius:8px; border:none; background:rgba(0,0,0,.55); color:#fff;
+    display:flex; align-items:center; justify-content:center; padding:0; cursor:zoom-in; }
+  .fl-zoom svg{ width:18px; height:18px; display:block; }
+  .fl-cap{ font-size:13px; color:var(--text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .fl-tile.on .fl-cap b{ color:#6fd08c; }
+  .fl-foot{ margin-top:12px; display:flex; justify-content:flex-end; }
+  .fl-unlink{ border:1px solid var(--line); background:none; color:var(--text-dim); border-radius:8px; height:32px; padding:0 12px; font:inherit; font-size:13px; font-weight:600; cursor:pointer; }
+  @media (max-width:520px){ .fl-grid{ grid-template-columns:1fr 1fr; gap:10px; } }
+  /* Leiste oben rechts im Vollbild eines verknüpften Fotos (seit v268) */
+  .iv-linkbar{ position:absolute; top:calc(8px + env(safe-area-inset-top, 0px)); right:8px; z-index:3; display:flex; align-items:center; gap:6px; flex-wrap:nowrap; justify-content:flex-end;
+    max-width:calc(100% - 16px); padding:4px; border-radius:9px; background:rgba(0,0,0,.55); }
+  .iv-linkbar[hidden]{ display:none; }
+  .iv-linkbar button{ height:26px; padding:0 9px; border-radius:7px; border:1px solid var(--ka); background:#12312f; color:var(--ka); font:inherit; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap; }
+  .iv-linkbar .ivl-del{ border-color:#555; background:#222; color:#ddd; }
+  .iv-linkbar .ivl-yes{ border-color:var(--warn); background:var(--warn); color:#fff; }
+  .iv-linkbar .ivl-q{ color:#fff; font-size:12px; font-weight:700; white-space:nowrap; margin:0 2px 0 4px; }
   #imgView{ position:fixed; inset:0; z-index:75; background:#000; display:flex; flex-direction:column; }
   #imgView[hidden]{ display:none; }
   .iv-stage{ flex:1 1 auto; min-height:0; position:relative; display:flex; align-items:center; justify-content:center; overflow:hidden; touch-action:pinch-zoom; }
@@ -2003,6 +2079,11 @@
   .ts-wrap.multi .ts-ok{ top:6px; transform:none; }
   /* Felder mit Bezeichnung: OK rechts in der Bezeichnungszeile über dem Feld */
   .ts-sub-row{ display:flex; align-items:center; justify-content:space-between; gap:6px; min-height:24px; }
+  /* v268: Amps – statt „Bemerkungen“ nur „+ Punkt“ (Druck behält „Bemerkungen“) */
+  .amp-row .ts-opt-add{ margin:0 0 0 14px; padding-top:0; padding-bottom:0; align-self:center; }
+  .ts-opt-items{ margin-top:7px; }
+  .ts-sub-row.ts-sub-add{ justify-content:flex-start; gap:12px; }
+  .ts-sub-add .ts-item-add{ margin:0; padding-top:0; padding-bottom:0; }
   .ts-sub-row .ts-ok{ position:static; transform:none; display:none; height:22px; }
   .ts-field:has(> .ts-wrap textarea:focus) > .ts-sub-row .ts-ok{ display:block; }
   .ts-wrap.ok-out:focus-within .ts-input{ padding-right:9px; }
@@ -2012,6 +2093,12 @@
   .tech-sheet .ts-input, .tech-sheet .ts-inline-fields .ts-item-input{ font-size:19px; font-weight:400; line-height:1.4; }
   .tech-sheet input.ts-input{ height:40px; }
   .tech-sheet .ts-multi{ min-height:40px; }
+  /* v268: Desktop – grosse Technik-Felder minimal kleiner (17 statt 19 px), Handy unverändert */
+  @media (min-width:700px){
+    .tech-sheet .ts-input, .tech-sheet .ts-inline-fields .ts-item-input{ font-size:17px; }
+    .tech-sheet input.ts-input{ height:37px; }
+    .tech-sheet .ts-multi, .tech-sheet .ts-item-ta{ min-height:37px; }
+  }
   /* Handy: Kategorie-Knopf über den Eingaben, Eingaben über die ganze Breite */
   @media (max-width: 699px){
     .ts-row{ display:flex; flex-wrap:wrap; align-items:center; min-height:0; }
@@ -2020,20 +2107,33 @@
     .ts-row.on .ts-vals{ flex:1 1 100%; padding:8px 10px 10px; }
     .ts-row:not(.on) .ts-key{ padding-bottom:9px; }
     .ts-row:not(.on) .ts-vals{ flex:1 1 auto; padding:0 10px 0 4px; }
+    /* v268: Mics-Hinweis bricht neben dem Knopf um statt unter den Knopf zu rutschen */
+    .ts-row:not(.on):has(.ts-off-hint) .ts-vals{ flex:1 1 0; min-width:0; }
     /* Playback: Knopf und QLab/Ableton in einer Zeile */
     .ts-row.on.ts-row-opts .ts-key{ padding-bottom:9px; }
     .ts-row.on.ts-row-opts .ts-vals{ flex:1 1 auto; padding:9px 10px 9px 4px; }
+    /* v268: Playback mit Punkten – Knopf, QLab/Ableton und „+ Punkt“ bleiben in einer Zeile, Punkte darunter */
+    .ts-row.on.ts-row-opts{ flex-wrap:nowrap; align-items:flex-start; }
+    .ts-row.on.ts-row-opts .ts-vals{ flex:1 1 0; min-width:0; }
     /* Audiofields, Mics: Knopf und Eingabefeld in einer Zeile */
     .ts-row.on.ts-row-inline{ align-items:flex-start; flex-wrap:nowrap; }
     .ts-row.on.ts-row-inline .ts-key{ padding:14px 0 9px 10px; }
     .ts-row.on.ts-row-inline .ts-vals{ flex:1 1 0; min-width:0; padding:8px 10px 8px 8px; }
+    /* Audiofields (v268): Setup-Zeile auf Höhe des Knopfs */
+    .ts-row.on.ts-row-inline .ts-split{ margin-top:0; }
+    /* v268: Audiofields am Handy alles in einer Zeile – Knopf · Setup · Feld · + Punkt */
+    .ts-row.on.ts-row-audiofields .ts-key{ padding-right:0; }
+    .ts-row.on.ts-row-audiofields .ts-btn{ min-width:0; padding:0 9px; }
+    .ts-row.on.ts-row-audiofields .ts-vals{ padding-left:7px; padding-right:6px; }
+    .ts-row-audiofields .ts-split{ column-gap:6px; padding-right:2px; }
   }
   /* Mipo: Nr./Frequenz/Mic braucht mehr Platz als Attenuation */
   .ts-inline-fields .ts-field-items:first-child{ flex:1.6 1 0; }
-  .ts-inline-fields .ts-field-items:last-child{ flex:1 1 0; }
+  .ts-inline-fields .ts-field-items:last-child{ flex:.62 1 0; }   /* v268: Attenuation ein Drittel schmaler (nur eine Ziffer) */
   /* Mipo nebeneinander: Unterpunkte kompakter, damit mehr Text sichtbar bleibt */
   .ts-inline-fields .ts-item{ gap:3px; }
   .ts-inline-fields .ts-dash{ font-size:13px; }
+  .ts-inline-fields .ts-sub-row{ padding-left:10px; }   /* v268: RF-Überschriften bündig über dem Feld (Strich 7 px + Abstand 3 px) */
   .ts-inline-fields .ts-item-input{ padding:0 6px; font-size:14px; }
   .ts-inline-fields .ts-item-del{ padding:2px; }
   .ts-wrap:focus-within .ts-ok{ display:block; }
@@ -2049,8 +2149,54 @@
   /* Punkte umbrechen: ganzer Text sichtbar, Feld wächst mit (seit v205) */
   .tech-sheet .ts-item-ta{ display:block; height:auto; min-height:40px; padding:6px 9px; resize:none; overflow:hidden; white-space:pre-wrap; overflow-wrap:anywhere; }
   .ts-inline-fields .ts-item-ta{ padding:6px 6px; }
+  @media (min-width:700px){ .tech-sheet .ts-item-ta{ min-height:37px; } }   /* v268: Desktop etwas kleiner */
   .ts-item-del{ flex:0 0 auto; background:none; border:none; color:var(--text-dim); font-size:12px; padding:4px; opacity:.55; cursor:pointer; }
   .ts-item-add{ margin-top:0; }
+  /* v268: Audiofields in einer Zeile (zwei halbe Felder) */
+  .ts-split{ display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; column-gap:10px; row-gap:5px; padding-right:6px; }   /* Handy: Feld bis vor „+ Punkt“ */
+  @media (min-width:700px){ .ts-split{ grid-template-columns:auto minmax(0,50%) auto 1fr; } }   /* Desktop: Feld halbe Breite */
+  .ts-split-key{ font-size:12px; font-weight:700; }
+  .tech-sheet .ts-split .ts-half-in{ grid-column:2; width:100%; min-width:0; }   /* v268: normale Grösse wie die übrigen Felder */
+  .ts-split .ts-item-add, .ts-split .ts-item-del{ grid-column:3; justify-self:start; margin:0; }
+  .ts-split .ts-item-add{ align-self:center; padding-top:0; padding-bottom:0; line-height:26px; height:26px; white-space:nowrap; }
+  .ts-split-items{ margin-top:7px; }
+  /* ---- Stoppuhr (Test v269) ---- */
+  .uhr{ position:relative; display:inline-flex; align-items:center; gap:4px; margin-left:auto; }
+  .uhr-t{ height:28px; padding:0 9px; border-radius:6px; border:1px solid #e0574b; color:#ff7a6b; background:transparent; font:inherit; font-size:14px; font-weight:700; font-variant-numeric:tabular-nums; display:inline-flex; align-items:center; gap:5px; cursor:pointer; white-space:nowrap; }
+  .uhr-t.uhr-go{ border-color:var(--field-line); color:var(--text-dim); background:var(--surface-2); font-size:13px; }   /* gestoppt: grau wie Nein */
+  /* Handy: Stoppuhr mittig zwischen „Nein“ und BP/Kamera (gleicher Freiraum links und rechts) */
+  .bv-row:not(.bv-desk) > .uhr{ margin-left:auto; margin-right:auto; }
+  .bv-row:not(.bv-desk) > .uhr ~ .bv-right{ margin-left:0; }
+  .bv-row > .uhr .uhr-t{ padding:0 8px; font-size:13px; }
+  .uhr-t i{ width:7px; height:7px; border-radius:50%; background:#ff7a6b; display:inline-block; animation:uhrPuls 2s infinite; }
+  @keyframes uhrPuls{ 50%{ opacity:.25; } }
+  .uhr-k{ height:28px; min-width:28px; padding:0 7px; border-radius:6px; border:1px solid var(--field-line); background:var(--surface-2); color:var(--text-dim); font:inherit; font-size:13px; font-weight:700; cursor:pointer; white-space:nowrap; }
+  .uhr-bar{ display:flex; align-items:center; justify-content:flex-end; gap:10px; margin:8px 2px 0; }
+  .uhr-lbl{ font-size:13px; font-weight:700; color:var(--text-dim); }
+  .uhr-bar .uhr{ margin-left:0; }
+  .uhr-pop{ position:absolute; right:0; top:calc(100% + 8px); z-index:60; width:180px; background:#2a2a2a; border:1px solid #444; border-radius:10px; padding:10px; display:flex; flex-direction:column; gap:8px; box-shadow:0 8px 24px rgba(0,0,0,.5); }
+  .uhr-pt{ font-size:13px; color:var(--text-dim); } .uhr-pt b{ color:#ff7a6b; font-size:16px; margin-left:6px; }
+  .uhr-pt{ display:flex; align-items:center; }
+  .uhr-korr{ margin-left:auto; background:none; border:none; padding:2px 0 2px 8px; font:inherit; font-size:12px; font-weight:700; letter-spacing:.04em; color:var(--text-dim); cursor:pointer; }
+  .uhr-korr-row{ gap:6px; }
+  .uhr-inp{ flex:1 1 auto; min-width:0; width:100%; height:30px; padding:0 8px; border-radius:6px; border:1px solid var(--field-line); background:var(--surface); color:#ff7a6b; font:inherit; font-size:16px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .uhr-inp:focus{ outline:none; border-color:#e0574b; }
+  .uhr-inp.bad{ border-color:#e0574b; background:#3a2220; }
+  .uhr-ok{ height:30px; color:var(--accent); border-color:var(--accent); background:transparent; }
+  .uhr-pr{ display:flex; gap:6px; } .uhr-pr .uhr-k{ flex:1; }
+  .uhr-stop{ color:#ff7a6b; border-color:#5a3330; }
+  li.cue.uhr-next{ outline:2px solid var(--ka); outline-offset:-1px; box-shadow:0 0 0 4px rgba(94,214,200,.12); }
+  .uhr-in.uhr-jetzt{ background:#e0574b; color:#fff; }   /* „jetzt“: gleiches Rot wie der Stoppuhr-Rahmen */
+  .meta .uhr-in.mid{ margin-left:auto; margin-right:auto; align-self:center; }
+  .meta .uhr-in.mid + .cue-foto{ margin-left:0; }
+  .uhr-in{ display:inline-block; margin-left:8px; padding:1px 7px; border-radius:10px; background:var(--ka); color:#111; font-size:12px; font-weight:700; line-height:1.5; vertical-align:middle; white-space:nowrap; }
+
+  .ts-off-hint{ line-height:1.25; }
+  /* v268: Cam BT-Punkte so klein wie Gain / WB / Preset */
+  .tech-sheet .ts-row-cambt .ts-item-ta{ min-height:26px; padding:4px 7px; font-size:13px; font-weight:600; line-height:17px; border-radius:6px; }
+  .ts-row-cambt .ts-item{ gap:5px; }
+  .ts-row-cambt .ts-dash{ font-size:13px; }
+  .ts-row-cambt .ts-items{ gap:4px; }
   .ts-multi{ min-height:34px; padding-top:6px; padding-bottom:6px; font-weight:600; }
   li.cue.editing .chip-mini.was{ border:1px solid var(--loc); color:var(--loc); background:var(--loc-soft); }
   li.cue.editing .chip-mini.was.selected{ background:var(--loc); color:var(--loc-ink); }
@@ -2147,7 +2293,7 @@
     <button class="exportbtn searchbtn" id="searchBtn" aria-label="Suchen" title="Suchen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg></button>
     <button class="exportbtn deskbtn" id="archBtn" aria-label="Archiv" title="Archivierte Produktionen" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="4" rx="1"/><path d="M5 8.5v10a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-10"/><path d="M10 12.5h4"/></svg></button>
     <div class="arch-pop" id="archPop" hidden></div>
-    <button class="exportbtn infobtn" id="infoBtn" aria-label="Kurzinfo" title="Kurzinfo"><span aria-hidden="true">i</span></button>
+    <button class="exportbtn infobtn" id="infoBtn" aria-label="Info" title="Info"><span aria-hidden="true">i</span></button>
     <button class="exportbtn mobbtn" id="printArtBtn" aria-label="Drucken" title="Drucken"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 8.5V4h9v4.5"/><path d="M7.5 17H5a1.5 1.5 0 0 1-1.5-1.5v-5.5A1.5 1.5 0 0 1 5 8.5h14a1.5 1.5 0 0 1 1.5 1.5v5.5A1.5 1.5 0 0 1 19 17h-2.5"/><path d="M7.5 14h9v6h-9z"/></svg></button>
     <button class="exportbtn mobbtn menubtn" id="mobMenuBtn" aria-label="Menü" title="Menü" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <div class="mob-menu" id="mobMenu" hidden><button type="button" data-mm="info"><span class="mm-i" aria-hidden="true">i</span>Über</button><button type="button" data-mm="print"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 8.5V4h9v4.5"/><path d="M7.5 17H5a1.5 1.5 0 0 1-1.5-1.5v-5.5A1.5 1.5 0 0 1 5 8.5h14a1.5 1.5 0 0 1 1.5 1.5v5.5A1.5 1.5 0 0 1 19 17h-2.5"/><path d="M7.5 14h9v6h-9z"/></svg>Drucken</button><button type="button" data-mm="docu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10.5 12 15.5l5-5"/><path d="M5 20h14"/></svg>Download Doku</button></div>
@@ -2174,7 +2320,7 @@
 <div id="lockDlg" hidden></div>
 <div id="infoDlg" hidden><div class="info-panel" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
   <button type="button" class="info-close" id="infoClose">Schliessen</button>
-  <h3 id="infoTitle">Kurzinfo TONDOKU</h3>
+  <h3 id="infoTitle">Info TONDOKU</h3>
   <h4>Drucken und PDF</h4>
   <ul>
     <li><b>Desktop, obere Zeile:</b> druckt die ganze DOKU mit Bühne, Tonregie und Technik.</li>
@@ -2187,20 +2333,32 @@
     <li><b>Desktop:</b> Über den Knopf BP im Bereich Bühne Bühnenpläne als PDF hochladen (max. 7 MB, bis zu 5 Pläne), ansehen oder entfernen. Gibt es schon einen Plan, fragt die App: hinzufügen oder ersetzen.</li>
     <li>Mehrere Pläne: BP zeigt die Liste, im Vollbild mit ‹ › zum nächsten Plan blättern.</li>
     <li><b>Handy:</b> Der Knopf BP erscheint im Bereich Bühne nur, wenn ein Bühnenplan hochgeladen wurde. Antippen zeigt den Plan in der App, „Speichern“ lädt ihn herunter.</li>
-    <li><b>Zoom und Fotos (Handy):</b> In den Plan tippen = Zoom um die getippte Stelle, Button „Ganzer Plan“ = wieder Gesamtansicht. Im Zoom ein Gerät antippen = für das Gerät hinterlegtes Foto anzeigen, Button „Zurück“ = zum Plan.</li>
+    <li><b>Zoom und Fotos (Handy):</b> Doppelt in den Plan tippen = Zoom um die getippte Stelle, nochmals doppelt tippen oder Button „Ganzer Plan“ = wieder Gesamtansicht. Zoomen mit zwei Fingern geht auch. Ein Gerät einmal antippen (auch im Zoom) = für das Gerät hinterlegtes Foto anzeigen, Button „Zurück“ = zum Plan.</li>
     <li><b>Fotos (Desktop):</b> Plan geht in Fensterhöhe auf, Klick aufs Gerät = für das Gerät hinterlegtes Foto anzeigen, Button „Zurück“ = zum Plan.</li>
   </ul>
-  <h4>Fotos (Kamera-Symbol, Bühne)</h4>
+  <h4>Fotos der Produktion (Kamera-Symbol oben, Bühne)</h4>
   <ul>
     <li>Grau = noch keine Fotos, grün = Fotos vorhanden. Bis zu 15 Fotos pro Produktion, jedes mit kurzer Beschriftung.</li>
     <li><b>Handy:</b> Antippen öffnet die Fotoliste mit „Foto machen“ und „Aus Gallery“. <b>Desktop:</b> Fotos auf das Kamera-Symbol ziehen oder anklicken. Der Dateiname wird als Beschriftung übernommen.</li>
-    <li>„Alle herunterladen“ speichert alle Fotos als ZIP – zur Ablage auf dem Server.</li>
+    <li>Der Download-Pfeil oben in der Fotoliste speichert alle Fotos als ZIP – zur Ablage auf dem Server.</li>
+  </ul>
+  <h4>Stoppuhr (Bühne)</h4>
+  <ul>
+    <li><b>Start</b> (Bereich Bühne, rechts neben „Bühnenverstärkung“) bei Vorstellungsbeginn antippen, die Uhr zählt dann in Minuten (0.00, 0.01 …) wie die Eintragszeiten. Läuft sie, steht die Zeit rot umrandet.</li>
+    <li>Ab 5 Minuten vorher ist der nächste Eintrag türkis umrandet („in … Min“), bei Erreichen „jetzt“ – er bleibt diese Minute umrandet.</li>
+    <li><b>Startversatz korrigieren:</b> Zeit antippen → −1 / +1 Min verschiebt die Uhr um eine Minute; <b>KORR</b> setzt sie direkt auf eine eingegebene Zeit (z. B. zu spät gestartet → 0.15 eingeben). „Stopp“ setzt zurück.</li>
+    <li>Läuft nur auf diesem Gerät, auch nach Sperrbildschirm oder Neuladen weiter.</li>
+  </ul>
+  <h4>Foto im Eintrag (Kamera-Symbol im Bühne-Eintrag)</h4>
+  <ul>
+    <li><b>Grau</b> = kein Foto verknüpft. Antippen öffnet die Fotos der Produktion – Foto antippen = verknüpfen, Lupe = gross ansehen.</li>
+    <li><b>Grün</b> = Foto verknüpft. Antippen zeigt es im Vollbild, oben rechts „Neu verknüpfen“ oder „Lösen“ (mit Rückfrage).</li>
   </ul>
   <h4>Dokumente (DOC, Tonregie und Technik)</h4>
   <ul>
     <li>Grau = noch keine Dateien, blau = Dateien vorhanden. Bis zu 15 Dateien pro Bereich und Produktion: PDF (max. 7 MB) und Bilder/Screenshots.</li>
     <li><b>Desktop:</b> DOC links neben dem Drucker im Bereich Tonregie oder Technik – Dateien darauf ziehen oder anklicken. <b>Handy:</b> DOC in der Titelzeile des Bereichs – „Datei hinzufügen“ oder „Foto machen“.</li>
-    <li>Antippen zeigt die Datei in der App, „Alle herunterladen“ speichert alle als ZIP. Nicht im Druck.</li>
+    <li>Antippen zeigt die Datei in der App, der Download-Pfeil oben speichert alle als ZIP. Nicht im Druck.</li>
   </ul>
   <h4>Schloss</h4>
   <ul>
@@ -2212,7 +2370,7 @@
     <li>Lädt die Produktion als ZIP herunter: DOKU (Bühne, Tonregie, Technik) als PDF, Bühnenpläne, Fotos und im Ordner „Dokumente“ alle Dateien aus DOC bei Tonregie und Technik – entpackt ein Ordner „Dokumentation_Produktion_Datum“.</li>
     <li><b>Desktop:</b> Download-Knopf oben rechts. <b>Handy:</b> Menü ☰ → „Download Doku“.</li>
   </ul>
-  <p class="info-ver"><span id="infoVer">v_ton_ap_gh_a_261126_1804</span><span class="info-brand">TON UND BILD · OPERNHAUS ZÜRICH</span></p>
+  <p class="info-ver"><span id="infoVer">v_ton_ap_gh_a_151226_1220</span><span class="info-brand">TON UND BILD · OPERNHAUS ZÜRICH</span></p>
 </div></div>
 <div id="printAsk" hidden><div class="info-panel print-ask" role="dialog" aria-modal="true" aria-labelledby="printAskTitle">
   <h3 id="printAskTitle">Drucken</h3>
@@ -2229,7 +2387,8 @@
 <input type="file" id="docPick" class="foto-file" accept="application/pdf,.pdf,image/*" multiple>
 <input type="file" id="docCam" class="foto-file" accept="image/*" capture="environment">
 <div id="fotoDlg" hidden><div class="foto-panel" role="dialog" aria-modal="true" aria-label="Fotos"></div></div>
-<div id="imgView" hidden><div class="iv-stage" id="ivStage"><button type="button" class="iv-nav iv-prev" id="ivPrev" aria-label="Vorheriges Foto">‹</button><button type="button" class="iv-nav iv-next" id="ivNext" aria-label="Nächstes Foto">›</button></div><div class="iv-bar"><span class="iv-cap" id="ivCap"></span><span class="iv-br" aria-hidden="true"></span><button type="button" class="iv-back" id="ivBack">Zurück</button><span class="iv-right"><span class="iv-n" id="ivN"></span><button type="button" class="iv-ico" id="ivDl" title="Dieses Foto herunterladen" aria-label="Dieses Foto herunterladen"><span class="iv-t">⤓</span><svg class="fv-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v12"/><path d="M6.5 10.5 12 16l5.5-5.5"/><path d="M5 20.5h14"/></svg></button><button type="button" class="iv-ico" id="ivTab" title="In neuem Tab öffnen (zum Zoomen)" aria-label="In neuem Tab öffnen"><span class="iv-t">↗</span><svg class="fv-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M9 7h8v8"/></svg></button><button type="button" class="iv-ico iv-zoom" id="ivZoomOut" title="Verkleinern" aria-label="Verkleinern"><svg class="fv-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><button type="button" class="iv-ico iv-zoom" id="ivZoomIn" title="Vergrössern" aria-label="Vergrössern"><svg class="fv-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" class="iv-ico iv-pg" id="ivPgPrev" title="Vorheriges Foto" aria-label="Vorheriges Foto"><svg class="fv-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="iv-ico iv-pg" id="ivPgNext" title="Nächstes Foto" aria-label="Nächstes Foto"><svg class="fv-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button type="button" id="ivClose">Schliessen</button></span></div></div>
+<div id="fotoLinkDlg" hidden><div class="foto-panel fl-panel" role="dialog" aria-modal="true" aria-label="Foto verknüpfen"></div></div>
+<div id="imgView" hidden><div class="iv-linkbar" id="ivLinkBar" hidden></div><div class="iv-stage" id="ivStage"><button type="button" class="iv-nav iv-prev" id="ivPrev" aria-label="Vorheriges Foto">‹</button><button type="button" class="iv-nav iv-next" id="ivNext" aria-label="Nächstes Foto">›</button></div><div class="iv-bar"><span class="iv-cap" id="ivCap"></span><span class="iv-br" aria-hidden="true"></span><button type="button" class="iv-back" id="ivBack">Zurück</button><span class="iv-right"><span class="iv-n" id="ivN"></span><button type="button" class="iv-ico" id="ivDl" title="Dieses Foto herunterladen" aria-label="Dieses Foto herunterladen"><span class="iv-t">⤓</span><svg class="fv-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v12"/><path d="M6.5 10.5 12 16l5.5-5.5"/><path d="M5 20.5h14"/></svg></button><button type="button" class="iv-ico" id="ivTab" title="In neuem Tab öffnen (zum Zoomen)" aria-label="In neuem Tab öffnen"><span class="iv-t">↗</span><svg class="fv-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M9 7h8v8"/></svg></button><button type="button" class="iv-ico iv-zoom" id="ivZoomOut" title="Verkleinern" aria-label="Verkleinern"><svg class="fv-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><button type="button" class="iv-ico iv-zoom" id="ivZoomIn" title="Vergrössern" aria-label="Vergrössern"><svg class="fv-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" class="iv-ico iv-pg" id="ivPgPrev" title="Vorheriges Foto" aria-label="Vorheriges Foto"><svg class="fv-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="iv-ico iv-pg" id="ivPgNext" title="Nächstes Foto" aria-label="Nächstes Foto"><svg class="fv-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button type="button" id="ivClose">Schliessen</button></span></div></div>
 <div id="printView" aria-hidden="true"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
@@ -2284,12 +2443,15 @@
   // ---- Technik: ein Datenblatt pro Produktion (kein Ablauf mit KA/Zeit) ----
   // Gespeichert wie ein Ablauf mit genau einem Eintrag: cues = [{ id:1, tech:{ amps:{on,v}, …, mipo:{on,nr,att} } }]
   var TECH_GROUPS = [
-    [ { id: "amps", label: "Amps", fields: [ { k: "bem", label: "Bemerkungen", list: true, itemsOnly: true } ] },
-      { id: "audiofields", label: "Audiofields" },
+    [ { id: "amps", label: "Amps", offHint: "Beschallung", fields: [ { k: "bem", label: "Bemerkungen", list: true, itemsOnly: true, addInHead: true } ] },
+      { id: "audiofields", label: "Audiofields", split: true },
       { id: "playback", label: "Playback", opts: ["QLab", "Ableton"] } ],
-    [ { id: "mics", label: "Mics" },
-      { id: "mipo", label: "RF", inline: true, fields: [ { k: "nr", label: "Mipo / Freq. / Mic", list: true, itemsOnly: true }, { k: "att", label: "Attenuation", list: true, itemsOnly: true } ] },
-      { id: "extra", label: "Extra", fields: [ { k: "v", label: "", list: true, itemsOnly: true, listKey: "items" } ] } ]
+    [ { id: "mics", label: "Mics", offHint: "Modell / Richtcharakteristik" },
+      { id: "mipo", label: "RF", offHint: "Mipo / Freq. / Mic", inline: true, fields: [ { k: "nr", label: "Mipo / Freq. / Mic", list: true, itemsOnly: true }, { k: "att", label: "Attenuation", list: true, itemsOnly: true } ] },
+      { id: "extra", label: "Extra", fields: [ { k: "v", label: "", list: true, itemsOnly: true, listKey: "items" } ] },
+      // seit v268: Kamera (Cam BT) – Gain, WB (Weissabgleich), Preset nebeneinander, darunter freie Punkte
+      { id: "cambt", label: "Cam BT", fields: [ { k: "gain", label: "Gain", trio: true }, { k: "wb", label: "WB", trio: true }, { k: "preset", label: "Preset", trio: true },
+        { k: "x", label: "", list: true, itemsOnly: true, listKey: "items" } ] } ]
   ];
   var TECH_CATS = TECH_GROUPS[0].concat(TECH_GROUPS[1]);
   // Amps: kleine Kanal-Knöpfe; bei einigen zusätzlich Auswahl des Lautsprechertyps
@@ -2344,6 +2506,9 @@
   }
   function techCatValue(cat, t){
     t = t || {};
+    if(cat.split){   // Audiofields: beide Felder in einer Zeile
+      return [String(t.v || "").trim()].concat((t.vItems || []).map(function(x){ return String(x.text || "").trim(); })).filter(Boolean).join("   ·   ");
+    }
     var vals = techFields(cat).map(function(f){
       var v = String(t[f.k] || "").trim();
       var its = fieldItems(t, f).map(function(x){ return "– " + x.replace(/\n/g, "\n   "); });
@@ -2352,7 +2517,12 @@
     }).filter(Boolean);
     if(cat.id === "amps"){ var chs = ampChannelsText(t); if(chs) vals.unshift("Kanäle: " + chs); }
     var ot = techOptsText(cat, t); if(ot) vals.unshift(ot);
-    var multi = vals.some(function(v){ return v.indexOf("\n") >= 0; });
+    if(cat.opts) vals = vals.concat(techItemsText(t).map(function(x){ return "– " + x.replace(/\n/g, "\n   "); }));   // Playback: Punkte (v268)
+    var multi = vals.some(function(v){ return v.indexOf("\n") >= 0 || v.indexOf("– ") === 0; });   // Punkte immer auf eigener Zeile
+    if(cat.id === "cambt" && multi){   // Cam BT: Gain · WB · Preset in einer Zeile, Punkte darunter
+      var top = vals.filter(function(v){ return v.indexOf("– ") !== 0; }), rest = vals.filter(function(v){ return v.indexOf("– ") === 0; });
+      return [top.join("   ")].concat(rest).filter(Boolean).join("\n");
+    }
     return vals.join(multi ? "\n" : "   ");
   }
   // Mipo: nur noch Listenpunkte – früheren Feldtext (Zeilen) als Punkte übernehmen
@@ -2420,7 +2590,7 @@
       group.forEach(function(cat){
         var t = tech[cat.id] || {};
         var on = !!t.on;
-        html += '<div class="ts-row' + (on ? ' on' : '') + (cat.opts ? ' ts-row-opts' : '') + (!cat.opts && !cat.fields && cat.id !== "extra" ? ' ts-row-inline' : '') + '">' +
+        html += '<div class="ts-row' + (on ? ' on' : '') + (cat.opts ? ' ts-row-opts' : '') + (!cat.opts && !cat.fields && cat.id !== "extra" ? ' ts-row-inline' : '') + ' ts-row-' + cat.id + '">' +
           '<div class="ts-key"><button type="button" class="ts-btn' + (on ? ' on' : '') + '" data-action="tech-toggle" data-cat="' + cat.id + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(cat.label) + '</button></div>' +
           '<div class="ts-vals">';
         if(on && cat.id === "amps"){
@@ -2456,13 +2626,58 @@
           var sel = t.sel || {};
           html += '<div class="amp-row">' + cat.opts.map(function(o){
             return '<button type="button" class="amp-ch' + (sel[o] ? ' on' : '') + '" data-action="tech-opt" data-cat="' + cat.id + '" data-opt="' + esc(o) + '" aria-pressed="' + (sel[o] ? 'true' : 'false') + '">' + esc(o) + '</button>';
-          }).join("") + '</div>';
+          }).join("") +
+            // v268: „+ Punkt“ in derselben Zeile hinter den Knöpfen, Punkte (Liste „items“) darunter
+            '<button type="button" class="note-add ts-item-add ts-opt-add" data-action="tech-item-add" data-cat="' + cat.id + '" data-list="items">+ Punkt</button></div>';
+          var oItems = t.items || [];
+          if(oItems.length) html += '<ul class="ts-items ts-opt-items">' + oItems.map(function(it){
+            return '<li class="ts-item"><span class="ts-dash">–</span>' +
+              '<div class="ts-wrap multi"><textarea rows="1" class="ts-input ts-item-input ts-item-ta" data-tech="' + cat.id + ':item:items:' + it.id + '" placeholder="Unterpunkt…" spellcheck="false">' + esc(it.text || "") + '</textarea>' + OK_BTN + '</div>' +
+              '<button type="button" class="ts-item-del" data-action="tech-item-del" data-cat="' + cat.id + '" data-list="items" data-item="' + it.id + '" aria-label="Unterpunkt löschen">✕</button></li>' +
+              (techDelAsk === cat.id + ":items:" + it.id ?
+                '<li class="cue-confirm ts-item-confirm"><span class="cue-confirm-text">Punkt löschen?</span>' +
+                '<button type="button" class="prod-dd-confirm-yes" data-action="tech-item-del-yes" data-cat="' + cat.id + '" data-list="items" data-item="' + it.id + '">Ja</button>' +
+                '<button type="button" class="prod-dd-confirm-no" data-action="tech-item-del-no">Nein</button></li>' : '');
+          }).join("") + '</ul>';
         }
-        if(on){
+        if(on && cat.split){
+          // Audiofields (v268): „Setup“ + Feld + „+ Punkt“ in einer Zeile; Punkte darunter wie bei Amps
+          // Alte Produktionen: Audiofields-Text war mehrzeilig – erste Zeile bleibt „Setup“, weitere Zeilen werden zu Punkten
+          if(/\n/.test(t.v || "")){
+            var vl = String(t.v).split("\n").map(function(x){ return x.trim(); }).filter(Boolean);
+            t.v = vl.shift() || ""; t.vItems = t.vItems || [];
+            var vmax = 0; t.vItems.forEach(function(x){ if(x.id > vmax) vmax = x.id; });
+            vl.forEach(function(x){ t.vItems.push({ id: ++vmax, text: x }); });
+            techMigrated = true;
+          }
+          var sItems = t.vItems || [];
+          html += '<div class="ts-split">' +
+            '<span class="ts-sub ts-split-key">Setup</span>' +
+            '<input type="text" class="ts-input ts-half-in" data-tech="' + cat.id + ':v" value="' + esc(t.v || "") + '" spellcheck="false" autocomplete="off">' +
+            '<button type="button" class="note-add ts-item-add" data-action="tech-item-add" data-cat="' + cat.id + '" data-list="vItems">+ Punkt</button>';
+          html += '</div>';
+          // Punkte (seit v268): linksbündig unter „Setup“, gleiche Grösse wie die Amps-Punkte
+          if(sItems.length) html += '<ul class="ts-items ts-split-items">' + sItems.map(function(it){
+            return '<li class="ts-item"><span class="ts-dash">–</span>' +
+              '<div class="ts-wrap multi"><textarea rows="1" class="ts-input ts-item-input ts-item-ta" data-tech="' + cat.id + ':item:vItems:' + it.id + '" placeholder="Unterpunkt…" spellcheck="false">' + esc(it.text || "") + '</textarea>' + OK_BTN + '</div>' +
+              '<button type="button" class="ts-item-del" data-action="tech-item-del" data-cat="' + cat.id + '" data-list="vItems" data-item="' + it.id + '" aria-label="Unterpunkt löschen">✕</button></li>' +
+              (techDelAsk === cat.id + ":vItems:" + it.id ?
+                '<li class="cue-confirm ts-item-confirm"><span class="cue-confirm-text">Punkt löschen?</span>' +
+                '<button type="button" class="prod-dd-confirm-yes" data-action="tech-item-del-yes" data-cat="' + cat.id + '" data-list="vItems" data-item="' + it.id + '">Ja</button>' +
+                '<button type="button" class="prod-dd-confirm-no" data-action="tech-item-del-no">Nein</button></li>' : '');
+          }).join("") + '</ul>';
+        } else if(on){
           if(cat.inline) html += '<div class="ts-inline-fields">';
+          var trioOpen = false;
           techFields(cat).forEach(function(f){
             var key = cat.id + ':' + f.k;
             var lbl = f.label;
+            if(f.trio && !trioOpen){ html += '<div class="ts-trio">'; trioOpen = true; }
+            else if(!f.trio && trioOpen){ html += '</div>'; trioOpen = false; }
+            if(f.trio){   // Cam BT: Beschriftung und kleines Feld in einer Zeile (Grösse wie Amps-Knöpfe)
+              html += '<label class="ts-mini"><span>' + esc(lbl) + '</span><input type="text" class="ts-input ts-mini-in" data-tech="' + key + '" value="' + esc(t[f.k] || "") + '" spellcheck="false" autocomplete="off"></label>';
+              return;
+            }
             if(f.itemsOnly){
               // nur Listenpunkte, kein Eingabefeld darüber; mindestens ein (leerer) Punkt
               // keine leeren Punkte vorab – erst „+ Punkt“ öffnet ein Eingabefeld
@@ -2470,7 +2685,8 @@
                 var lk0 = listKeyOf(f);
                 if(t[lk0]) t[lk0] = t[lk0].filter(function(x){ return String(x.text || "").trim(); });
               }
-              html += '<div class="ts-field ts-field-items">' + (lbl ? '<div class="ts-sub-row ts-sub-big"><span class="ts-sub">' + esc(lbl) + '</span></div>' : '');
+              html += '<div class="ts-field ts-field-items">' + (lbl ? '<div class="ts-sub-row ts-sub-big' + (f.addInHead ? ' ts-sub-add' : '') + '">' + (f.addInHead ? '' : '<span class="ts-sub">' + esc(lbl) + '</span>') +
+                (f.addInHead ? '<button type="button" class="note-add ts-item-add" data-action="tech-item-add" data-cat="' + cat.id + '" data-list="' + listKeyOf(f) + '">+ Punkt</button>' : '') + '</div>' : '');
             } else
             html += '<div class="ts-field">' +
               // Feld mit Bezeichnung: OK oben rechts in der Bezeichnungszeile, sonst oben rechts im Feld
@@ -2487,13 +2703,14 @@
                     '<button type="button" class="prod-dd-confirm-yes" data-action="tech-item-del-yes" data-cat="' + cat.id + '" data-list="' + lk + '" data-item="' + it.id + '">Ja</button>' +
                     '<button type="button" class="prod-dd-confirm-no" data-action="tech-item-del-no">Nein</button></li>' : '');
               }).join("") + '</ul>' +
-              '<button type="button" class="note-add ts-item-add" data-action="tech-item-add" data-cat="' + cat.id + '" data-list="' + lk + '">+ Punkt</button>';
+              (f.addInHead ? '' : '<button type="button" class="note-add ts-item-add" data-action="tech-item-add" data-cat="' + cat.id + '" data-list="' + lk + '">+ Punkt</button>');
             }
             html += '</div>';
           });
+          if(trioOpen) html += '</div>';
           if(cat.inline) html += '</div>';
         } else {
-          html += '<span class="ts-off">aus</span>';
+          html += '<span class="ts-off' + (cat.offHint ? ' ts-off-hint' : '') + '">' + esc(cat.offHint || "–") + '</span>';   // v268: Strich statt „aus“ (wie im Druck); Mics: Hinweis, was einzutragen ist
         }
         html += '</div></div>';
       });
@@ -2504,12 +2721,14 @@
     techEmptyCleaned = true;
     main.innerHTML = html;
     Array.prototype.forEach.call(main.querySelectorAll(".ts-textarea, .ts-item-ta"), growTa);
+    if(techMigrated){ techMigrated = false; if(!prodBlocked()) techSaveSoon(); }
   }
   var techEmptyCleaned = false;
+  var techMigrated = false;   // v268: beim Anzeigen umgeschriebene Altdaten (Audiofields) einmal speichern
   var techDelAsk = null;   // „Kategorie:Liste:Id“ des Technik-Punkts, für den gerade „Punkt löschen? Ja / Nein“ offen ist
   var OK_BTN = '<button type="button" class="ts-ok" data-action="tech-ok" tabindex="-1">OK</button>';
   function growTa(ta){
-    var min = ta.classList.contains("ts-item-ta") ? 30 : ta.classList.contains("ts-multi") ? 40 : 80;
+    var min = ta.closest(".ts-row-cambt") ? 26 : ta.classList.contains("ts-item-ta") ? 30 : ta.classList.contains("ts-multi") ? (window.innerWidth >= 700 ? 37 : 40) : 80;
     ta.style.height = "auto"; ta.style.height = Math.max(ta.scrollHeight + 2, min) + "px";
   }
   var techSaveTimer = null;
@@ -4288,7 +4507,17 @@
     btn.title = f ? "Bühnenplan: " + f.name : "Bühnenplan ablegen (PDF)";
     var pop = head.querySelector(".bp-pop");
     if(!bpPopOpen){ if(pop) pop.remove(); return; }
-    var list = bpList(p), h = '<div class="bp-head"><h4>' + (list.length > 1 ? 'Bühnenpläne (' + list.length + ')' : 'Bühnenplan') + '</h4><button type="button" class="bp-x" data-bp="close">Schliessen</button></div>';   // Schliessen oben rechts wie bei DOC (seit v245)
+    var list = bpList(p), bpTot = list.reduce(function(a, x){ return a + (x.size || 0); }, 0);
+    // seit v267: Überschrift mit Gesamtgrösse, darunter die Pläne (Titel gross, anklickbar = öffnen), Ablagefläche ganz unten
+    var h = '<div class="bp-head"><h4>' + (list.length > 1 ? 'Bühnenpläne (' + list.length + ')' : 'Bühnenplan') +
+      (list.length ? '<span class="bp-tot">' + esc(fmtSize(bpTot)) + '</span>' : '') + '</h4><button type="button" class="bp-x" data-bp="close">Schliessen</button></div>';
+    list.forEach(function(x){
+      h += bpConfirm === x.id
+        ? '<div class="bp-file"><span class="bp-name" title="' + esc(x.name) + '">' + esc(x.name) + '</span></div>' +
+          '<div class="bp-acts"><span>Plan wirklich entfernen?</span><button type="button" class="warn" data-bp="remove-yes" data-id="' + esc(x.id) + '">Ja</button><button type="button" data-bp="remove-no">Abbrechen</button></div>'
+        : '<div class="bp-file bp-row"><button type="button" class="bp-name" data-bp="view" data-id="' + esc(x.id) + '" title="' + esc(x.name) + ' öffnen">' + esc(x.name) + '</button>' +
+          '<span class="bp-acts"><button type="button" class="bp-del bp-ico" data-bp="remove" data-id="' + esc(x.id) + '" title="Entfernen" aria-label="Entfernen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6.5 7l1 13h9l1-13"/><path d="M10 11v6M14 11v6"/></svg></button></span></div>';
+    });
     if(bpPending){
       // neue Datei, es gibt schon Pläne: hinzufügen oder ersetzen?
       h += '<div class="bp-ask"><div class="bp-ask-t">„' + esc(bpPending.name) + '“</div>' +
@@ -4301,14 +4530,17 @@
       h += '<button type="button" class="bp-drop" data-bp="choose"' + (bpBusy ? ' disabled' : '') + '>' +
         (bpBusy ? 'lädt hoch …' : '<b>PDF hierher ziehen</b><br>oder klicken und auswählen') + '</button>';
     }
-    list.forEach(function(x){
-      h += '<div class="bp-file"><span class="bp-name" title="' + esc(x.name) + '">' + esc(x.name) + '</span><span class="bp-size">' + esc(fmtSize(x.size || 0)) + '</span></div>' +
-        (bpConfirm === x.id
-          ? '<div class="bp-acts"><span>Plan wirklich entfernen?</span><button type="button" class="warn" data-bp="remove-yes" data-id="' + esc(x.id) + '">Ja</button><button type="button" data-bp="remove-no">Abbrechen</button></div>'
-          : '<div class="bp-acts"><span></span><button type="button" data-bp="view" data-id="' + esc(x.id) + '">' + (bpLoading[x.id] ? 'lädt …' : 'Ansehen') + '</button><button type="button" data-bp="remove" data-id="' + esc(x.id) + '">Entfernen</button></div>');
-    });
     if(!pop){ pop = document.createElement("div"); pop.className = "bp-pop"; head.appendChild(pop); }
     pop.innerHTML = h;
+    // fest über dem Fenster (nicht von der Spalte abgeschnitten), über der Bühne-Spalte, nie aus dem Fenster
+    var hr = head.getBoundingClientRect(), cr = col.getBoundingClientRect(), vw = window.innerWidth;
+    pop.style.position = "fixed"; pop.style.transform = "none"; pop.style.right = "auto";
+    pop.style.top = Math.round(hr.bottom + 2) + "px";
+    var pw = pop.offsetWidth;
+    // linke Kante bündig mit der Produktionsauswahl oben (seit v267), lange Titel machen es nur nach rechts breiter
+    var ddb = document.getElementById("prodDdBtn"), lx = ddb ? ddb.getBoundingClientRect().left : cr.left + cr.width / 2 - 195;
+    pop.style.left = Math.round(Math.max(12, Math.min(vw - pw - 12, lx))) + "px";
+    pop.style.maxHeight = "calc(100vh - " + Math.round(hr.bottom + 20) + "px)";
   }
   function bpRefresh(){ if(isCols()) renderBpHead(); else if(!editing) renderList(); }
   function readBase64(file){
@@ -4620,6 +4852,7 @@
     window.addEventListener("mousemove", function(e){ if(!drag) return; fvStage.scrollLeft = drag.l - (e.clientX - drag.x); fvStage.scrollTop = drag.t - (e.clientY - drag.y); });
     window.addEventListener("mouseup", function(){ if(drag){ drag = null; fvStage.classList.remove("fv-drag"); } });
   })();
+  var bpLastTap = null, bpTapTimer = null, BP_DBL_MS = 300;
   function bpPageTaps(e, layer){
     var down = null, moved = false;
     function at(x, y, target){
@@ -4628,15 +4861,24 @@
         if(spot0 && layer){ var sp0 = e.spots.filter(function(q){ return q.d === spot0; })[0]; if(sp0) bpSpotOpen(layer, sp0.it); }
         return;
       }
-      if(bpZ === 1){
-        var r = e.pw.getBoundingClientRect();
-        bpSetZoom(bpZoomF, e, (x - r.left) / (e.w * bpZ), (y - r.top) / (e.h * bpZ));
+      // Handy (seit v268): Doppeltipp = Zoom um die Stelle bzw. zurück zur Gesamtansicht; einfacher Tipp auf ein Gerät = Fotos
+      // (in jeder Zoomstufe, auch nach Zwei-Finger-Zoom); einfacher Tipp daneben macht nichts
+      var now = Date.now(), lt = bpLastTap;
+      if(lt && lt.e === e && now - lt.t < BP_DBL_MS && Math.hypot(x - lt.x, y - lt.y) < 40){
+        bpLastTap = null; clearTimeout(bpTapTimer);
+        if(bpZ === 1){ var r = e.pw.getBoundingClientRect(); bpSetZoom(bpZoomF, e, (x - r.left) / (e.w * bpZ), (y - r.top) / (e.h * bpZ)); }
+        else bpSetZoom(1);
         return;
       }
+      bpLastTap = { e: e, t: now, x: x, y: y };
+      clearTimeout(bpTapTimer);
       var spot = target && target.closest && target.closest(".fv-spot");
-      if(spot && layer){ var sp = e.spots.filter(function(q){ return q.d === spot; })[0]; if(sp) bpSpotOpen(layer, sp.it); }
+      if(spot && layer){
+        var sp = e.spots.filter(function(q){ return q.d === spot; })[0];
+        if(sp) bpTapTimer = setTimeout(function(){ bpLastTap = null; bpSpotOpen(layer, sp.it); }, BP_DBL_MS);
+      }
     }
-    function startT(x, y, target){ down = { x: x, y: y, t: target }; moved = false; var sp = target && target.closest && target.closest(".fv-spot"); if(sp && bpZ > 1) sp.classList.add("hold"); }
+    function startT(x, y, target){ down = { x: x, y: y, t: target }; moved = false; var sp = target && target.closest && target.closest(".fv-spot"); if(sp && !bpDesk) sp.classList.add("hold"); }
     function clear(){ down = null; Array.prototype.forEach.call(e.pw.querySelectorAll(".fv-spot.hold"), function(x){ x.classList.remove("hold"); }); }
     function moveT(x, y){ if(down && Math.hypot(x - down.x, y - down.y) > 10){ moved = true; clear(); } }
     e.pw.addEventListener("touchstart", function(ev){ if(ev.touches.length > 1){ moved = true; clear(); return; } var p = ev.touches[0]; startT(p.clientX, p.clientY, ev.target); }, { passive: true });
@@ -4879,9 +5121,28 @@
   var CAM_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5h3l1.6-2.5h6.8L17 8.5h3a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.4"/></svg>';
   var fotoOpen = false, fotoAsk = null, fotoBusy = 0, fotoFocus = null, fotoDlPending = false;
   var fotoThumbs = {}, fotoFull = {}, fotoLocal = {}, fotoLoading = {};
+  // Grösse je Foto (Bytes): neue Fotos tragen sie als „s“ an der Produktion (seit v267), ältere werden einmal aus files/<id>/size gelesen
+  var fotoSizes = {}, fotoSizeAsk = {};
+  function fotoTotal(list){
+    var bytes = 0, missing = 0;
+    list.forEach(function(f){
+      var sz = f.s || fotoSizes[f.id];
+      if(!sz && fotoLocal[f.id] && fotoLocal[f.id].data) sz = fotoSizes[f.id] = Math.round(fotoLocal[f.id].data.length * 3 / 4);
+      if(sz) bytes += sz;
+      else { missing++; fotoSizeLoad(f.id); }
+    });
+    return { bytes: bytes, missing: missing };
+  }
+  function fotoSizeLoad(fid){
+    if(fotoSizeAsk[fid] || !(fbEnabled && db)) return;
+    fotoSizeAsk[fid] = true;
+    withTimeout(db.ref(bpPath(fid) + "/size").once("value"), 30000).then(function(snap){
+      var v = snap.val(); if(v){ fotoSizes[fid] = +v; if(window.renderFotoDlg) renderFotoDlg(); }
+    }).catch(function(){});
+  }
   function prodFotos(p){
     var m = (p && p.fotos) || {};
-    return Object.keys(m).map(function(id){ var f = m[id] || {}; return { id: id, t: f.t || "", ts: f.ts || 0, o: f.o == null ? f.ts || 0 : f.o }; })
+    return Object.keys(m).map(function(id){ var f = m[id] || {}; return { id: id, t: f.t || "", ts: f.ts || 0, o: f.o == null ? f.ts || 0 : f.o, s: f.s || 0 }; })
       .sort(function(a, b){ return (a.o - b.o) || (a.ts - b.ts); });
   }
   function fotoBtnHtml(p){
@@ -4931,6 +5192,17 @@
     var u = fotoThumbs[f.id];
     return '<button type="button" class="foto-thumb" data-foto="view" data-id="' + esc(f.id) + '"' + (u ? ' style="background-image:url(' + u + ')"' : '') + ' aria-label="Foto ansehen">' + (u ? '' : '…') + '</button>';
   }
+  // Desktop: Fotoliste neben dem Kamera-Knopf statt in der Bildschirmmitte (seit v267), ähnlich dem BP-Feld
+  function fotoPlaceNear(dlg, panel, sel){
+    var btn = isCols() && document.querySelector(sel || '.art-col[data-art="buehne"] .foto-btn');
+    dlg.classList.toggle("near", !!btn);
+    if(!btn){ panel.style.left = panel.style.top = ""; return; }
+    var r = btn.getBoundingClientRect(), w = panel.offsetWidth || 360, vw = window.innerWidth;
+    var col = btn.closest(".art-col"), cr = col ? col.getBoundingClientRect() : r;   // mittig in der Spalte des Knopfs (Bühne links, Tonregie Mitte, Technik rechts)
+    panel.style.left = Math.max(12, Math.min(vw - w - 12, cr.left + cr.width / 2 - w / 2)) + "px";
+    panel.style.top = Math.round(r.bottom + 8) + "px";
+    panel.style.maxHeight = "calc(100vh - " + Math.round(r.bottom + 24) + "px)";
+  }
   window.renderFotoDlg = function(){
     var dlg = document.getElementById("fotoDlg"), panel = dlg.firstElementChild;
     if(!fotoOpen){ dlg.hidden = true; return; }
@@ -4940,14 +5212,15 @@
     var ae = document.activeElement;
     if(ae && ae.classList && ae.classList.contains("foto-cap") && panel.contains(ae)){ fotoDlPending = true; return; }
     var list = prodFotos(p), n = list.length, blocked = prodBlocked(), room = FOTO_MAX - n - fotoBusy;
-    var h = '<div class="foto-head"><h3>Fotos<span>' + n + ' / ' + FOTO_MAX + '</span></h3>' +
-      (n ? '<button type="button" class="foto-dl" data-foto="download">Alle herunterladen</button>' : '') +
+    var fTot = fotoTotal(list);   // seit v267: Gesamtgrösse der Fotos in der Überschrift
+    var h = '<div class="foto-head"><h3>Fotos<span>' + n + ' / ' + FOTO_MAX + (n ? ' · ' + (fTot.missing ? '…' : esc(fmtSize(fTot.bytes))) : '') + '</span></h3>' +
+      (n ? '<button type="button" class="foto-dl" data-foto="download" title="Alle Fotos als ZIP herunterladen" aria-label="Alle Fotos herunterladen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10.5 12 15.5l5-5"/><path d="M5 20h14"/></svg></button>' : '') +
       '<button type="button" data-foto="close">Schliessen</button></div>';
     if(fotoBusy) h += '<p class="foto-busy">' + fotoBusy + (fotoBusy === 1 ? ' Foto wird' : ' Fotos werden') + ' gespeichert …</p>';
     if(blocked) h += '<p class="foto-locked"><b>Produktion ist gesperrt.</b> Fotos nur ansehen und herunterladen – zum Hinzufügen erst das Schloss öffnen.</p>';
     else {
       if(room <= 0) h += '<p class="foto-max">Maximal ' + FOTO_MAX + ' Fotos – zum Hinzufügen erst eines löschen.</p>';
-      else if(isCols()) h += '<button type="button" class="foto-drop" data-foto="pick"><b>Fotos hierher ziehen</b><br>oder klicken und auswählen (mehrere möglich)</button>';
+      else if(isCols()) var fDrop = '<button type="button" class="foto-drop foto-drop-unten" data-foto="pick"><b>Fotos hierher ziehen</b><br>oder klicken und auswählen (mehrere möglich)</button>';   // Desktop: Ablagefläche unten (seit v267)
       else h += '<div class="foto-add"><button type="button" class="main" data-foto="camera">' + CAM_SVG + 'Foto machen</button><button type="button" data-foto="pick">Aus Gallery</button></div>';
     }
     if(!n && !fotoBusy) h += '<p class="foto-empty">Noch keine Fotos.</p>';
@@ -4962,6 +5235,7 @@
         '<button type="button" class="prod-dd-confirm-no" data-foto="del-no">Nein</button></li>';
     });
     h += '</ul>';
+    if(typeof fDrop === "string") h += fDrop;
     if(n && !blocked){
       h += fotoAsk === "*"
         ? '<div class="cue-confirm foto-all-confirm"><span class="cue-confirm-text">Alle ' + n + (n === 1 ? ' Foto' : ' Fotos') + ' löschen?</span>' +
@@ -4971,6 +5245,7 @@
     if(n) h += '<p class="foto-hint">' + (blocked ? (isCols() ? 'Bild anklicken = Vollbild.' : 'Bild antippen = Vollbild.') : isCols() ? 'Bild anklicken = Vollbild · Text anklicken = Beschriftung ändern.' : 'Bild antippen = Vollbild · Text antippen = Beschriftung ändern.') + '</p>';
     panel.innerHTML = h;
     dlg.hidden = false;
+    fotoPlaceNear(dlg, panel);
     fotoDlPending = false;
     list.forEach(function(f){ fotoLoadThumb(f.id); });
     if(fotoFocus){
@@ -4999,6 +5274,7 @@
       fotoThumbs[fid] = b64ToUrl(rec.data, rec.type);
       var b = document.querySelector('#fotoDlg .foto-thumb[data-id="' + fid + '"]');
       if(b){ b.style.backgroundImage = "url(" + fotoThumbs[fid] + ")"; b.textContent = ""; }
+      document.querySelectorAll('#fotoLinkDlg .fl-img[data-id="' + fid + '"]').forEach(function(t){ t.style.backgroundImage = "url(" + fotoThumbs[fid] + ")"; t.textContent = ""; });
     }).catch(function(){ delete fotoLoading[fid + "_t"]; });
   }
   function fotoLoadFull(fid){
@@ -5090,7 +5366,7 @@
             if(!pr){ fotoRemoveStored(fid); return; }
             var max = 0; prodFotos(pr).forEach(function(f){ if(f.o > max) max = f.o; });
             pr.fotos = pr.fotos || {};
-            pr.fotos[fid] = { t: fotoNameCaption(file.name), ts: ts, o: max + 1 };
+            pr.fotos[fid] = { t: fotoNameCaption(file.name), ts: ts, o: max + 1, s: r.size };
             fotoTouch(pr);
             try{ fotoThumbs[fid] = URL.createObjectURL(r.thumbBlob); fotoFull[fid] = URL.createObjectURL(r.fullBlob); }catch(e){}
             saveProductions();
@@ -5202,6 +5478,76 @@
   }
   // ---- Vollbild ----
   var ivList = [], ivIdx = 0;
+  // ---- Foto mit einem Bühne-Eintrag verknüpfen (seit v267): cue.foto = Foto-ID aus dem Foto-Bereich der Produktion ----
+  var fotoLinkCue = null;
+  function cueFotoLinked(c){
+    if(!c || !c.foto) return false;
+    return prodFotos(currentProd()).some(function(f){ return f.id === c.foto; });
+  }
+  function fotoLinkOpen(cueId){ fotoLinkCue = cueId; renderFotoLink(); }
+  function fotoLinkClose(){ fotoLinkCue = null; var d = document.getElementById("fotoLinkDlg"); d.hidden = true; d.firstElementChild.innerHTML = ""; }
+  function renderFotoLink(){
+    var dlg = document.getElementById("fotoLinkDlg"), panel = dlg.firstElementChild;
+    var cue = cues.find(function(c){ return c.id === fotoLinkCue; });
+    if(!cue){ fotoLinkClose(); return; }
+    var list = prodFotos(currentProd()), cur = cueFotoLinked(cue) ? cue.foto : null, blocked = cueBlocked(cue);
+    var what = [hasTime(cue.time) ? formatElapsed(cue.time) : "", cue.ka ? "KA " + cue.ka : "", cue.loc || ""].filter(Boolean).join(" · ");
+    var h = '<div class="foto-head"><h3>Foto zum Eintrag<span>' + esc(what) + '</span></h3><button type="button" data-fl="close">Schliessen</button></div>';
+    if(cue.task) h += '<p class="fl-task">' + esc(String(cue.task).split("\n")[0]) + '</p>';
+    if(!list.length) h += '<p class="foto-empty">Noch keine Fotos in dieser Produktion – zuerst über den Kamera-Knopf oben Fotos hinzufügen.</p>';
+    else {
+      h += '<p class="fl-hint">' + (blocked ? 'Produktion gesperrt – nur ansehen.' : 'Foto anklicken = verknüpfen · Lupe = gross ansehen') + '</p><div class="fl-grid">';
+      list.forEach(function(f){
+        var u = fotoThumbs[f.id]; if(!u) fotoLoadThumb(f.id);
+        h += '<div class="fl-tile' + (f.id === cur ? ' on' : '') + '">' +
+          '<button type="button" class="fl-img" data-fl="pick" data-id="' + esc(f.id) + '"' + (u ? ' style="background-image:url(' + u + ')"' : '') + '>' + (u ? '' : '…') + '</button>' +
+          '<button type="button" class="fl-zoom" data-fl="zoom" data-id="' + esc(f.id) + '" title="Gross ansehen" aria-label="Gross ansehen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M10.5 8v5M8 10.5h5"/></svg></button>' +
+          '<span class="fl-cap">' + (f.id === cur ? '<b>✓ verknüpft</b> · ' : '') + esc(f.t || "ohne Beschriftung") + '</span></div>';
+      });
+      h += '</div>';
+      if(cur && !blocked) h += '<div class="fl-foot"><button type="button" class="fl-unlink" data-fl="unlink">Verknüpfung lösen</button></div>';
+    }
+    panel.innerHTML = h;
+    dlg.hidden = false;
+  }
+  document.getElementById("fotoLinkDlg").addEventListener("click", function(e){
+    if(e.target === this){ fotoLinkClose(); return; }
+    var b = e.target.closest("[data-fl]"); if(!b) return;
+    var act = b.dataset.fl, cue = cues.find(function(c){ return c.id === fotoLinkCue; });
+    if(act === "close"){ fotoLinkClose(); return; }
+    if(act === "zoom"){ fotoView(b.dataset.id); return; }
+    if(!cue) return;
+    if(cueBlocked(cue)){ if(act === "pick") fotoView(b.dataset.id); else lockedHint(); return; }
+    if(act === "pick"){ cue.foto = b.dataset.id; stampCue(cue); save(); renderList(); fotoLinkClose(); }
+    else if(act === "unlink"){ delete cue.foto; stampCue(cue); save(); renderList(); renderFotoLink(); }
+  });
+  document.addEventListener("keydown", function(e){ if(e.key === "Escape" && fotoLinkCue != null && document.getElementById("imgView").hidden) fotoLinkClose(); });
+  // verknüpftes Foto eines Eintrags direkt im Vollbild, oben rechts „Neu verknüpfen“ und „Löschen“ (Verknüpfung, mit Rückfrage) – seit v268
+  var ivLinkCue = null, ivLinkAsk = false;
+  function fotoLinkView(cue){
+    var f = prodFotos(currentProd()).find(function(x){ return x.id === cue.foto; });
+    if(!f) return;
+    ivList = [f]; ivIdx = 0; ivLinkCue = cue.id; ivLinkAsk = false;
+    ivOpen(); renderIvLinkBar();
+  }
+  function renderIvLinkBar(){
+    var lb = document.getElementById("ivLinkBar"), cue = cues.find(function(c){ return c.id === ivLinkCue; });
+    if(!cue || cueBlocked(cue)){ lb.hidden = true; lb.innerHTML = ""; return; }
+    lb.innerHTML = ivLinkAsk
+      ? '<span class="ivl-q">Verknüpfung lösen?</span><button type="button" class="ivl-yes" data-ivl="yes">Ja</button><button type="button" data-ivl="no">Nein</button>'
+      : '<button type="button" data-ivl="relink">Neu verknüpfen</button><button type="button" class="ivl-del" data-ivl="del">Lösen</button>';
+    lb.hidden = false;
+  }
+  document.getElementById("ivLinkBar").addEventListener("click", function(e){
+    e.stopPropagation();
+    var b = e.target.closest("[data-ivl]"); if(!b) return;
+    var cue = cues.find(function(c){ return c.id === ivLinkCue; }); if(!cue) return;
+    var a = b.dataset.ivl;
+    if(a === "relink"){ var id = cue.id; ivClose(); fotoLinkOpen(id); }
+    else if(a === "del"){ ivLinkAsk = true; renderIvLinkBar(); }
+    else if(a === "no"){ ivLinkAsk = false; renderIvLinkBar(); }
+    else if(a === "yes"){ delete cue.foto; stampCue(cue); save(); ivClose(); renderList(); }
+  });
   function fotoView(fid){
     ivList = prodFotos(currentProd());
     ivIdx = Math.max(0, ivList.findIndex(function(f){ return f.id === fid; }));
@@ -5212,10 +5558,30 @@
   document.getElementById("ivStage").addEventListener("contextmenu", function(e){ if(Date.now() - ivOpenedAt < 1000) e.preventDefault(); });
   // Knöpfe bleiben beim Zwei-Finger-Zoom an ihrer Stelle und in normaler Grösse (seit v235):
   // „Ganzer Plan“/„Zurück“ unten mittig, die Leisten mit „Schliessen“ unten – an den sichtbaren Ausschnitt geheftet
+  // Fotobetrachter nach Zwei-Finger-Zoom (z. B. im Bühnenplan) normal gross öffnen (seit v268):
+  // das ganze Vollbild wird einmal beim Öffnen auf den sichtbaren Ausschnitt gelegt und um den Zoom verkleinert
+  var ivFitted = false;
+  function ivFit(){
+    var iv = document.getElementById("imgView"), vv = window.visualViewport;
+    ivUnfit();
+    if(!vv || vv.scale <= 1.01) return;
+    var z = vv.scale;
+    ["#imgView .iv-bar", "#ivBack"].forEach(function(q){ var el = document.querySelector(q); if(el){ el.style.transform = ""; el.style.transformOrigin = ""; } });
+    iv.style.right = "auto"; iv.style.bottom = "auto";
+    iv.style.width = (vv.width * z) + "px"; iv.style.height = (vv.height * z) + "px";
+    iv.style.transformOrigin = "0 0";
+    iv.style.transform = "translate(" + vv.offsetLeft + "px," + vv.offsetTop + "px) scale(" + (1 / z) + ")";
+    ivFitted = true;
+  }
+  function ivUnfit(){
+    var iv = document.getElementById("imgView");
+    ["right", "bottom", "width", "height", "transform", "transformOrigin"].forEach(function(k){ iv.style[k] = ""; });
+    ivFitted = false;
+  }
   function vvPin(){
     var vv = window.visualViewport;
-    var tops = [document.getElementById("fvWhole"), document.getElementById("ivBack")];
-    var bars = [document.querySelector("#fileView .fv-bar"), document.querySelector("#imgView .iv-bar")];
+    var tops = [document.getElementById("fvWhole")].concat(ivFitted ? [] : [document.getElementById("ivBack")]);
+    var bars = [document.querySelector("#fileView .fv-bar")].concat(ivFitted ? [] : [document.querySelector("#imgView .iv-bar")]);
     var reset = function(el){ if(el){ el.style.transform = ""; el.style.transformOrigin = ""; } };
     if(!vv || (vv.scale <= 1.01 && Math.abs(vv.offsetLeft) < 1 && Math.abs(vv.offsetTop) < 1)){ tops.forEach(reset); bars.forEach(reset); return; }
     var z = vv.scale, lw = document.documentElement.clientWidth, lh = window.innerHeight * z;   // innerHeight = sichtbare Höhe
@@ -5242,6 +5608,7 @@
     if(iv.hidden && !ivPushed){ try{ history.pushState({ abIv: 1 }, ""); ivPushed = true; }catch(e){} }
     iv.hidden = false;
     ivOpenedAt = Date.now();
+    ivFit();
     ivShow();
     vvPin();
   }
@@ -5309,7 +5676,8 @@
   }
   function ivZoom(d){ ivZi = Math.max(0, Math.min(IV_Z.length - 1, ivZi + d)); ivApplyZoom(); }
   function ivClose(fromPop){
-    document.getElementById("imgView").hidden = true; Array.prototype.forEach.call(document.querySelectorAll("#ivStage img"), function(x){ x.remove(); });
+    ivLinkCue = null; ivLinkAsk = false; var lb = document.getElementById("ivLinkBar"); lb.hidden = true; lb.innerHTML = "";
+    document.getElementById("imgView").hidden = true; ivUnfit(); Array.prototype.forEach.call(document.querySelectorAll("#ivStage img"), function(x){ x.remove(); });
     if(fromPop !== true && ivPushed){ ivPushed = false; try{ history.back(); }catch(e){} }
   }
   (function(){
@@ -5454,13 +5822,14 @@
     var p = currentProd();
     if(!p){ closeDocDlg(); return; }
     var list = prodDocs(p, docArea), n = list.length, blocked = prodBlocked(), room = DOC_MAX - n - docBusy;
-    var h = '<div class="foto-head"><h3>' + DOC_AREAS[docArea] + '<span>' + n + ' / ' + DOC_MAX + '</span></h3>' +
-      (n ? '<button type="button" class="foto-dl" data-doc="download">Alle herunterladen</button>' : '') +
+    var dTot = list.reduce(function(a, d){ return a + (d.s || 0); }, 0);   // seit v267: Gesamtgrösse
+    var h = '<div class="foto-head"><h3>' + DOC_AREAS[docArea] + '<span>' + n + ' / ' + DOC_MAX + (n ? ' · ' + esc(fmtSize(dTot)) : '') + '</span></h3>' +
+      (n ? '<button type="button" class="foto-dl" data-doc="download" title="Alle Dateien als ZIP herunterladen" aria-label="Alle Dateien herunterladen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10.5 12 15.5l5-5"/><path d="M5 20h14"/></svg></button>' : '') +
       '<button type="button" data-doc="close">Schliessen</button></div>';
     if(docBusy) h += '<p class="foto-busy">' + docBusy + (docBusy === 1 ? ' Datei wird' : ' Dateien werden') + ' gespeichert …</p>';
     if(blocked) h += '<p class="foto-locked"><b>Produktion ist gesperrt.</b> Dateien nur ansehen und herunterladen – zum Hinzufügen erst das Schloss öffnen.</p>';
     else if(room <= 0) h += '<p class="foto-max">Maximal ' + DOC_MAX + ' Dateien – zum Hinzufügen erst eine löschen.</p>';
-    else if(isCols()) h += '<button type="button" class="foto-drop" data-doc="pick"><b>Dateien hierher ziehen</b><br>PDF, JPG, PNG, Screenshots – oder klicken und auswählen</button>';
+    else if(isCols()) var dDrop = '<button type="button" class="foto-drop foto-drop-unten" data-doc="pick"><b>Dateien hierher ziehen</b><br>PDF, JPG, PNG, Screenshots – oder klicken und auswählen</button>';   // Desktop: unten (seit v267)
     else h += '<div class="foto-add"><button type="button" class="main" data-doc="pick">Datei hinzufügen</button><button type="button" data-doc="camera">' + CAM_SVG + 'Foto machen</button></div>';
     if(!n && !docBusy) h += '<p class="foto-empty">Noch keine Dateien.</p>';
     h += '<ul class="foto-list">';
@@ -5473,9 +5842,11 @@
         '<button type="button" class="prod-dd-confirm-no" data-doc="del-no">Nein</button></li>';
     });
     h += '</ul>';
+    if(typeof dDrop === "string") h += dDrop;
     if(n) h += '<p class="foto-hint">' + (isCols() ? 'Anklicken = ansehen' : 'Antippen = ansehen') + (blocked ? '.' : ' · ✕ = löschen.') + '</p>';
     panel.innerHTML = h;
     dlg.hidden = false;
+    fotoPlaceNear(dlg, panel, '.art-col[data-art="' + docArea + '"] .doc-btn');   // Desktop: neben dem DOC-Knopf (seit v267)
   }
   function docPick(camera){
     var inp = document.getElementById(camera ? "docCam" : "docPick");
@@ -5645,9 +6016,114 @@
     }
     // Handy: „Bühnenverstärk.“ + rechts BP (nur mit Plan) und Foto (immer); Desktop: ausgeschrieben, Knöpfe im Spaltenkopf
     var phone = !isCols() && p, mitBp = phone && p.bp;
-    return '<div class="bv-row' + (mitBp ? ' mit-bp' : '') + '"><span class="bv-lbl">' + (phone ? 'Bühnenverstärk.' : 'Bühnenverstärkung') + '</span>' + b("ja", "Ja") + b("nein", "Nein") +
-      (phone ? '<span class="bv-right">' + (mitBp ? bpViewBtnHtml(p.bp) : '') + fotoBtnHtml(p) + '</span>' : '') + '</div>';
+    return '<div class="bv-row' + (mitBp ? ' mit-bp' : '') + (phone ? '' : ' bv-desk') + '"><span class="bv-lbl">' + (phone ? 'B.Verst.' : 'Bühnenverstärkung') + '</span>' + b("ja", "Ja") + b("nein", "Nein") +
+      (phone ? uhrHtml() + '<span class="bv-right">' + (mitBp ? bpViewBtnHtml(p.bp) : '') + fotoBtnHtml(p) + '</span>' : uhrHtml()) + '</div>';
   }
+  // ---- Stoppuhr (Test, v269): Start bei Vorstellungsbeginn, Minuten wie die Eintragszeiten; nur auf diesem Gerät ----
+  // Gespeichert wird nur der Startzeitpunkt je Produktion (localStorage), die Anzeige rechnet aus der Uhrzeit –
+  // läuft also auch nach Sperrbildschirm/Neuladen richtig weiter. Nächster Bühne-Eintrag ab UHR_VOR Minuten vorher türkis umrandet.
+  var UHR_KEY = "buehnenablauf.uhr.v1", UHR_VOR = 5, uhrMenu = false, uhrKorr = false;
+  function uhrAll(){ try{ return JSON.parse(localStorage.getItem(UHR_KEY) || "{}") || {}; }catch(e){ return {}; } }
+  function uhrStart(){ var a = uhrAll(); return currentProdId && a[currentProdId] ? +a[currentProdId] : 0; }
+  function uhrSet(v){
+    if(!currentProdId) return;
+    var a = uhrAll();
+    if(v) a[currentProdId] = v; else delete a[currentProdId];
+    try{ localStorage.setItem(UHR_KEY, JSON.stringify(a)); }catch(e){}
+  }
+  function uhrMin(){ var st = uhrStart(); return st ? Math.floor((Date.now() - st) / 60000) : null; }
+  function uhrHtml(){
+    var m = uhrMin();
+    if(m === null) return '<span class="uhr"><button type="button" class="uhr-t uhr-go" data-uhr="start" title="Stoppuhr starten (Vorstellungsbeginn = 0.00)">Start</button></span>';
+    return '<span class="uhr">' +   // −1 / +1 nur im Menü (seit v269 auch am Desktop)
+      '<button type="button" class="uhr-t" data-uhr="menu" title="Stoppuhr"><i></i><span class="uhr-v">' + formatElapsed(m) + '</span></button>' +
+      (uhrMenu ? '<span class="uhr-pop">' +
+        (uhrKorr
+          // KORR: Zeit von Hand setzen (Format wie die Eintragszeiten, z. B. 0.15 oder 15)
+          ? '<span class="uhr-pt uhr-korr-row"><input type="text" id="uhrInp" class="uhr-inp" data-uhr="inp" inputmode="decimal" autocomplete="off" value="' + formatElapsed(m) + '" aria-label="Stoppuhr-Zeit"><button type="button" class="uhr-k uhr-ok" data-uhr="set">OK</button></span>'
+          : '<span class="uhr-pt">Stoppuhr <b class="uhr-v">' + formatElapsed(m) + '</b><button type="button" class="uhr-korr" data-uhr="korr" title="Zeit von Hand setzen">KORR</button></span>') +
+        '<span class="uhr-pr"><button type="button" class="uhr-k" data-uhr="minus">−1 Min</button><button type="button" class="uhr-k" data-uhr="plus">+1 Min</button></span>' +
+        '<button type="button" class="uhr-k uhr-stop" data-uhr="stop">Stopp</button></span>' : '') +
+    '</span>';
+  }
+  // nächsten Eintrag (kleinste Zeit ≥ Stoppuhr) markieren, sobald er höchstens UHR_VOR Minuten entfernt ist
+  function applyUhr(root){
+    if(!root) return;
+    root.querySelectorAll(".uhr-in").forEach(function(x){ x.remove(); });
+    root.querySelectorAll("li.cue.uhr-next").forEach(function(li){ li.classList.remove("uhr-next", "uhr-now"); });
+    var m = uhrMin();
+    root.querySelectorAll(".uhr-v").forEach(function(v){ if(m !== null) v.textContent = formatElapsed(m); });
+    if(m === null) return;
+    // erreichter Eintrag (Zeit = Stoppuhr) bleibt die ganze Minute umrandet („jetzt“); zusätzlich der nächste
+    // kommende Eintrag ab UHR_VOR Minuten vorher – liegen zwei Einträge 1 Minute auseinander, sind beide umrandet
+    var best = null;
+    cues.forEach(function(c){ var t = Number(c.time); if(hasTime(c.time) && t > m && (best === null || t < best)) best = t; });
+    if(best !== null && best - m > UHR_VOR) best = null;
+    cues.forEach(function(c){
+      if(!hasTime(c.time)) return;
+      var t = Number(c.time);
+      if(t !== m && t !== best) return;
+      var txt = t === m ? "jetzt" : "in " + (t - m) + " Min";
+      var li = root.querySelector('li.cue[data-id="' + c.id + '"]');
+      if(!li || li.classList.contains("editing")) return;
+      li.classList.add("uhr-next");
+      var b = document.createElement("span"); b.className = "uhr-in" + (t === m ? " uhr-jetzt" : ""); b.textContent = txt;
+      if(t === m) li.classList.add("uhr-now");
+      var tk = li.querySelector(".task"), tb = li.querySelector(".time-badge"), cf = li.querySelector(".meta .cue-foto");
+      if(window.innerWidth < 700 && tk) tk.appendChild(b);
+      else if(cf){
+        // Desktop: mittig zwischen Wo/Inspi und Foto-Knopf; passt es nicht in die Zeile (schmale Spalte, Inspifunk), ans Textende
+        b.classList.add("mid"); cf.parentNode.insertBefore(b, cf);
+        var tr = tb && tb.getBoundingClientRect(), br = b.getBoundingClientRect(), fr = cf.getBoundingClientRect();
+        if(tr && br.width && (Math.abs(br.top - tr.top) > 6 || Math.abs(fr.top - tr.top) > 6) && tk){ b.classList.remove("mid"); tk.appendChild(b); }
+      }
+      else if(tb) tb.parentNode.insertBefore(b, tb.nextSibling);
+    });
+  }
+  function uhrTick(){
+    if(!currentProdId || !uhrStart()) return;
+    var root = isCols() ? (colEl("buehne") && colEl("buehne").querySelector(".col-body")) : (currentArt === "buehne" ? mainEl : null);
+    if(root) withArt("buehne", function(){ applyUhr(root); });
+  }
+  setInterval(uhrTick, 10000);
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden) uhrTick(); });
+  // Klicks vor allen anderen Handlern (Capture), damit die Uhr auch bei gesperrter Produktion bedienbar ist
+  document.addEventListener("click", function(e){
+    var b = e.target.closest && e.target.closest("[data-uhr]");
+    if(!b){
+      if(uhrMenu && !(e.target.closest && e.target.closest(".uhr-pop"))){ uhrMenu = false; uhrKorr = false; document.querySelectorAll(".uhr-pop").forEach(function(x){ x.remove(); }); }
+      return;
+    }
+    e.preventDefault(); e.stopPropagation();
+    var a = b.dataset.uhr, st = uhrStart();
+    if(a === "inp") return;   // Eingabefeld: normal tippen
+    if(a === "start"){ uhrSet(Date.now()); uhrMenu = false; }
+    else if(a === "menu"){ uhrMenu = !uhrMenu; uhrKorr = false; }
+    else if(a === "korr"){ uhrKorr = true; renderList(); var fi = document.getElementById("uhrInp"); if(fi){ fi.focus(); fi.select(); } return; }
+    else if(a === "set"){ uhrApplyInp(); return; }
+    else if(a === "minus" && st) uhrSet(st + 60000);
+    else if(a === "plus" && st) uhrSet(st - 60000);
+    else if(a === "stop"){ uhrSet(0); uhrMenu = false; uhrKorr = false; }
+    renderList();
+  }, true);
+  // KORR: eingegebene Zeit übernehmen – Start so setzen, dass die Uhr jetzt diese Zeit zeigt
+  function uhrApplyInp(){
+    var fi = document.getElementById("uhrInp");
+    var raw = fi ? fi.value.trim().replace(",", ".") : "";
+    var v = /^-?\d+([.:]\d{1,2})?$/.test(raw) ? parseElapsed(raw) : NaN;   // nur Zahlen wie 15, 0.15, 1.05
+    if(isNaN(v)){ if(fi){ fi.classList.add("bad"); fi.focus(); } return; }
+    uhrSet(Date.now() - v * 60000);
+    uhrKorr = false; uhrMenu = false;
+    renderList();
+  }
+  document.addEventListener("keydown", function(e){
+    if(e.target && e.target.id === "uhrInp"){
+      e.stopPropagation();
+      if(e.key === "Enter"){ e.preventDefault(); uhrApplyInp(); }
+      else if(e.key === "Escape"){ uhrKorr = false; uhrMenu = false; renderList(); }
+    }
+  }, true);
+  document.addEventListener("mousedown", function(e){ if(e.target.closest && e.target.closest("[data-uhr]")) e.stopPropagation(); }, true);
   // Amps: Lücke nach „Portal alle“ so setzen, dass PrSub bündig über dem rechten Rand der unteren
   // Knöpfe (Be1AB … Mon3/4 und PT-Fix … LArray) endet; mindestens AMP_ALL_GAP, nie breiter als das Feld.
   var AMP_ALL_GAP = 12;
@@ -5675,7 +6151,11 @@
     }
     applySearchHighlight(main);
     // nur Bühne (mobil und Desktop): Zeile über dem ersten Eintrag
-    if(currentArt === "buehne" && currentProdId) main.insertAdjacentHTML("afterbegin", bvRowHtml());
+    if(currentArt === "buehne" && currentProdId){
+      // Handy/schmal: Stoppuhr in eigener Zeile unter „Bühnenverstärk.“ (dort ist kein Platz)
+      main.insertAdjacentHTML("afterbegin", bvRowHtml());   // Stoppuhr: Handy in der Zeile zwischen Nein und BP/Kamera
+      applyUhr(main);
+    }
     // Handy, Tonregie: eigene Titelzeile (wie Technik) mit DOC-Knopf
     if(currentArt === "tonregie" && currentProdId && !isCols()){
       main.insertAdjacentHTML("afterbegin", '<div class="bv-row doc-row"><span class="bv-lbl">Tonregie</span>' + docBtnHtml("tonregie") + '</div>');
@@ -5770,7 +6250,8 @@
             (tonOrder ? ''
               : '<button type="button" class="loc-badge' + (c.loc ? ' filled' : '') + '" data-field="loc" aria-label="Wo bearbeiten">' + (c.loc ? esc(c.loc) : "Wo") + '</button>' +
                 (c.inspi ? '<span class="inspi-tag"><span class="inspi-l">Inspifunk</span><span class="inspi-s">Inspi</span></span>' : '')) +
-            '<button type="button" class="cue-check' + (c.done ? ' checked' : '') + '" data-action="toggle-done" aria-label="Erledigt">✓</button>' +
+            // kein Abhak-Häkchen mehr (seit v265); Bühne: an seiner Stelle Kamera-Knopf zum Verknüpfen eines Fotos (seit v267)
+            (tonOrder ? '' : '<button type="button" class="cue-foto' + (cueFotoLinked(c) ? ' on' : '') + '" data-action="foto-link" aria-label="' + (cueFotoLinked(c) ? 'Verknüpftes Foto' : 'Foto verknüpfen') + '" title="' + (cueFotoLinked(c) ? 'Verknüpftes Foto' : 'Foto verknüpfen') + '">' + CAM_SVG + '</button>') +
           '</div>' +
           // Tonregie: "Was" in eigener Zeile unter KA/Akt/Zeit, darüber dem Text
           (tonOrder && (c.was || c.inspilz)
@@ -5782,7 +6263,7 @@
           '<button type="button" class="task' + (c.task ? '' : ' placeholder') + '" data-field="task" aria-label="Eintrag bearbeiten">' + (c.task ? highlightTask(esc(c.task)) : "Eintrag eingeben…") + '</button>' +
           renderNotes(c);
       }
-      html += '<li class="cue' + (c.done && !isEditing ? ' cue-done' : '') + (isEditing ? ' editing' : '') + (!isEditing && cueBlocked(c) ? ' locked' : '') + '" data-id="' + c.id + '">' +
+      html += '<li class="cue' + '' + (isEditing ? ' editing' : '') + (!isEditing && cueBlocked(c) ? ' locked' : '') + '" data-id="' + c.id + '">' +
         '<div class="cue-body">' +
           body +
           (deletingCueKey === currentProdId + ":" + c.id ?
@@ -5970,7 +6451,7 @@
     }
 
     // gesperrt: nur Abhaken (Eintrag und Punkte) bleibt möglich
-    if(cue && cueBlocked(cue) && action !== "toggle-done" && action !== "toggle-note"){ renderList(); lockedHint(); return; }
+    if(cue && cueBlocked(cue) && action !== "toggle-done" && action !== "toggle-note" && !(action === "foto-link" && cueFotoLinked(cue))){ renderList(); lockedHint(); return; }
     if(action !== "delete-note" && action !== "note-del-yes") noteDelAsk = null;
     if(cue && action === "delete-note"){
       var askN = (cue.notes || []).find(function(n){ return n.id === Number(btn.dataset.noteId); });
@@ -5992,6 +6473,8 @@
     } else if(action === "delete-cancel"){
       deletingCueKey = null;
       renderList();
+    } else if(action === "foto-link"){
+      if(cue){ if(cueFotoLinked(cue)) fotoLinkView(cue); else fotoLinkOpen(cue.id); }   // grün = verknüpftes Foto direkt im Vollbild (seit v268)
     } else if(action === "toggle-done"){
       if(!cue) return;
       cue.done = !cue.done;
@@ -6140,7 +6623,7 @@
       rows = TECH_CATS.map(function(cat){
         var t = tech[cat.id] || {};
         var val = (t.on && cat.id === "amps") ? ampPrintText(t) : techCatValue(cat, t);
-        return [cat.label, t.on ? (val || "an") : "aus"];
+        return [cat.label, (t.on && val) || "–"];   // v268: wie Druck – Strich statt „aus“/„an“
       });
     } else {
       var tonX = placeField() === "was";
@@ -6554,11 +7037,8 @@
     }).filter(Boolean);
     // Bemerkungen (Listenpunkte): ein Punkt in derselben Zeile, mehrere untereinander mit Strich; Leerzeile davor
     var bem = fieldItems(t, { k: "bem", list: true });
-    if(bem.length){
-      if(lines.length) lines.push("");
-      if(bem.length === 1) lines.push("Bemerkungen: " + bem[0]);
-      else lines.push.apply(lines, ["Bemerkungen:"].concat(bem.map(function(x){ return "– " + x.replace(/\n/g, "\n   "); })));
-    }
+    // v268: ohne Überschrift „Bemerkungen“ – nur die Punkte mit Strich
+    if(bem.length) lines.push.apply(lines, bem.map(function(x){ return "– " + x.replace(/\n/g, "\n   "); }));
     return lines.join("\n");
   }
   // Mipo im Druck: zwei Spalten nebeneinander, Punkt für Punkt gepaart (Mic ↔ Attenuation)
@@ -6597,7 +7077,7 @@
     TECH_CATS.forEach(function(cat){
       var t = tech[cat.id] || {};
       var val = (t.on && cat.id === "amps") ? ampPrintText(t) : techCatValue(cat, t);
-      var cell = t.on ? (pvLinesHtml(val) || "an") : (cat.id === "mipo" ? "–" : "aus");   // Mipo nicht gewählt: Strich (= keine Mipos) statt „aus“
+      var cell = (t.on && pvLinesHtml(val)) || "–";   // v268: nicht gewählt oder leer -> Strich (wie bisher bei RF), kein „aus“/„an“
       if(t.on && cat.id === "mipo") cell = mipoPrintTable(cat, t) || "an";
       h += '<tr class="pv-text' + (t.on ? '' : ' pv-off') + '"><td><b>' + esc(cat.label) + '</b></td><td>' + cell + '</td></tr>';
     });
