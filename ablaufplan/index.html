@@ -1477,6 +1477,7 @@
   .bp-btn, .bp-pop{ --bp:#6fb1f5; --bp-soft:#16263a; }   /* Blau nur für den Bühnenplan – kommt sonst in der App nicht vor */
   .bp-btn.voll{ border-color:var(--bp); color:var(--bp); background:transparent; }
   .bp-btn.laedt{ opacity:.55; }
+  .bp-btn.leer{ color:#6e6e6e; border-color:#3e3e3e; background:transparent; }   /* Handy ohne Plan (v276) */
   .bp-btn.ziel{ border-style:dashed; border-color:var(--bp); color:var(--bp); }
   .bp-btn:disabled{ opacity:.35; cursor:default; }
   /* ---- Fotos (nur Bühne): Kamera-Knopf gleich gross wie BP, grau = keine Fotos, grün = Fotos ---- */
@@ -2038,6 +2039,9 @@
     .col-title{ font-size:15px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--accent); flex:0 0 auto; }
     .col-deco{ flex:1 1 auto; position:relative; height:24px; }
     .col-deco .eq-lane-eq{ display:flex; bottom:5px; }
+    .col-deco .bu-deco{ display:none; }   /* v276: Bühne-Animation am Desktop aus (Code bleibt; wieder an: diese Zeile löschen) */
+    .col-uhr{ position:absolute; top:50%; transform:translate(-50%, -50%); z-index:4; }   /* v276: Stoppuhr im Kopf Bühne, left per JS (placeColUhr) */
+    .col-uhr .uhr{ margin:0; }
     .col-deco .hs-lane-hs{ display:block; bottom:5px; }
     /* Bühne: Bildschirm auf Stativ · dröhnender Lautsprecher · Lichtzeichen (rot/gelb/grün) */
     .bu-deco{ position:absolute; left:50%; bottom:5px; transform:translateX(-50%); display:flex; align-items:flex-end; gap:0; }
@@ -2187,6 +2191,10 @@
   .uhr{ position:relative; display:inline-flex; align-items:center; gap:4px; margin-left:auto; }
   .uhr-t{ height:28px; padding:0 9px; border-radius:6px; border:1px solid #e0574b; color:#ff7a6b; background:transparent; font:inherit; font-size:14px; font-weight:700; font-variant-numeric:tabular-nums; display:inline-flex; align-items:center; gap:5px; cursor:pointer; white-space:nowrap; }
   .uhr-t.uhr-go{ border-color:var(--field-line); color:var(--text-dim); background:var(--surface-2); font-size:13px; min-width:40px; justify-content:center; }   /* gestoppt: grau wie Nein, Stoppuhr-Zeichen (v271) */
+  #uhrFloat{ position:fixed; right:12px; z-index:40; display:none; }
+  #uhrFloat.zeigen{ display:block; }
+  #uhrFloat .uhr{ margin:0; }
+  #uhrFloat .uhr-t{ background:rgba(20,20,20,.92); box-shadow:0 2px 10px rgba(0,0,0,.55); }
   .uhr-t.uhr-go svg{ width:18px; height:18px; display:block; }
   /* Handy: Stoppuhr mittig zwischen „Nein“ und BP/Kamera (gleicher Freiraum links und rechts) */
   .bv-row:not(.bv-desk) > .uhr{ margin-left:auto; margin-right:auto; }
@@ -2396,7 +2404,7 @@
     <li>Lädt die Produktion als ZIP herunter: DOKU (Bühne, Tonregie, Setup) als PDF, Bühnenpläne, Fotos und im Ordner „Dokumente“ alle Dateien aus DOC bei Tonregie und Setup – entpackt ein Ordner „Dokumentation_Produktion_Datum“.</li>
     <li><b>Desktop:</b> Download-Knopf oben rechts. <b>Handy:</b> Menü ☰ → „Download Doku“.</li>
   </ul>
-  <p class="info-ver"><span id="infoVer">v_ton_ap_gh_a_161226_1609</span><span class="info-brand">TON UND BILD · OPERNHAUS ZÜRICH</span></p>
+  <p class="info-ver"><span id="infoVer">v_ton_ap_gh_a_171226_1236</span><span class="info-brand">TON UND BILD · OPERNHAUS ZÜRICH</span></p>
 </div></div>
 <div id="printAsk" hidden><div class="info-panel print-ask" role="dialog" aria-modal="true" aria-labelledby="printAskTitle">
   <h3 id="printAskTitle">Drucken</h3>
@@ -2794,7 +2802,7 @@
     mainEl.innerHTML = '<div class="art-cols">' + ARTS.map(function(a){
       return '<section class="art-col" data-art="' + a.id + '">' +
         '<div class="col-head"><span class="col-title">' + esc(a.label) + '</span>' +
-          '<span class="col-deco">' + (COL_DECO[a.id] || '') + '</span>' +
+          '<span class="col-deco">' + (COL_DECO[a.id] || '') + (a.id === "buehne" ? '<span class="col-uhr"></span>' : '') + '</span>' +
           (a.id === "buehne" ? '<button type="button" class="bp-btn" data-col-action="bp" aria-label="Bühnenplan" title="Bühnenplan (PDF)">BP</button>' +
             '<button type="button" class="foto-btn" data-col-action="foto" aria-label="Fotos" title="Fotos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5h3l1.6-2.5h6.8L17 8.5h3a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.4"/></svg></button>' : '') +
           (DOC_AREAS[a.id] ? '<button type="button" class="bp-btn doc-btn" data-col-action="doc" aria-label="Dokumente ' + esc(a.label) + '" title="Dokumente (PDF, Bilder)">DOC</button>' : '') +
@@ -4510,9 +4518,12 @@
     if(isCols() && currentProdId){
       ensureCols();
       ARTS.forEach(function(a){ renderCol(a.id); });
+      renderColUhr();
+      updateUhrFloat();
       return;
     }
     renderArtInto(mainEl);
+    updateUhrFloat();
   }
   // ---- Sperren (Schloss) ----
   // Nur für die ganze Produktion: prod.lock = true sperrt alle Einträge aller Arten, das Technik-Blatt,
@@ -5261,6 +5272,7 @@
   // Handy-Knopf (in der Zeile Bühnenverstärkung)
   document.getElementById("main").addEventListener("click", function(e){
     if(e.target.closest && e.target.closest('[data-action="bp-view"]')){ if(bpList(currentProd()).length > 1) openBpDlg(); else bpView(); }
+    if(e.target.closest && e.target.closest('[data-action="bp-none"]')) showToast("Noch kein Bühnenplan – am Desktop ablegen", 2500);
   });
   // Feld im Spaltenkopf
   document.getElementById("main").addEventListener("click", function(e){
@@ -6261,9 +6273,9 @@
       return '<button type="button" class="amp-ch' + (v === val ? ' on' : '') + '" data-action="bv" data-v="' + val + '" aria-pressed="' + (v === val ? 'true' : 'false') + '">' + txt + '</button>';
     }
     // Handy: „Bühnenverstärk.“ + rechts BP (nur mit Plan) und Foto (immer); Desktop: ausgeschrieben, Knöpfe im Spaltenkopf
-    var phone = !isCols() && p, mitBp = phone && p.bp;
+    var phone = !isCols() && p, mitBp = !!phone;   // seit v276: BP immer da – ohne Plan grau (Hinweis beim Antippen)
     return '<div class="bv-row' + (mitBp ? ' mit-bp' : '') + (phone ? '' : ' bv-desk') + '"><span class="bv-lbl">' + (phone ? 'B.Verst.' : 'Bühnenverstärkung') + '</span>' + b("ja", "Ja") + b("nein", "Nein") +
-      (phone ? uhrHtml() + '<span class="bv-right">' + (mitBp ? bpViewBtnHtml(p.bp) : '') + fotoBtnHtml(p) + '</span>' : uhrHtml()) + '</div>';
+      (phone ? uhrHtml() + '<span class="bv-right">' + (p.bp ? bpViewBtnHtml(p.bp) : '<button type="button" class="bp-btn leer" data-action="bp-none" title="Noch kein Bühnenplan" aria-label="Noch kein Bühnenplan">BP</button>') + fotoBtnHtml(p) + '</span>' : '') + '</div>';   // Desktop: Stoppuhr im Spaltenkopf (seit v276, renderColUhr)
   }
   // ---- Stoppuhr (Test, v269): Start bei Vorstellungsbeginn, Minuten wie die Eintragszeiten; nur auf diesem Gerät ----
   // Gespeichert wird nur der Startzeitpunkt je Produktion (localStorage), die Anzeige rechnet aus der Uhrzeit –
@@ -6327,8 +6339,55 @@
       else if(tb) tb.parentNode.insertBefore(b, tb.nextSibling);
     });
   }
+  // Desktop (seit v276): Stoppuhr im Spaltenkopf Bühne, genau mittig zwischen der animierten Grafik und dem BP-Knopf
+  function renderColUhr(){
+    var col = isCols() && colEl("buehne"); if(!col) return;
+    var slot = col.querySelector(".col-uhr"); if(!slot) return;
+    if(!(uhrKorr && slot.querySelector("#uhrInp"))) slot.innerHTML = currentProdId ? uhrHtml() : "";
+    placeColUhr();
+  }
+  // Stoppuhr genau mittig zwischen Titel BÜHNE und BP-Knopf (seit v276). Die animierte Grafik ist am Desktop ausgeblendet
+  // (CSS .col-deco .bu-deco, Code bleibt für ein späteres neues Konzept).
+  function placeColUhr(){
+    var col = isCols() && colEl("buehne"); if(!col) return;
+    var deco = col.querySelector(".col-deco"), slot = col.querySelector(".col-uhr"), t = col.querySelector(".col-title"), bp = col.querySelector(".col-head .bp-btn");
+    if(!deco || !slot || !t || !bp) return;
+    var d = deco.getBoundingClientRect(), mid = (t.getBoundingClientRect().right + bp.getBoundingClientRect().left) / 2;
+    slot.style.left = Math.round(mid - d.left) + "px";
+  }
+  window.addEventListener("resize", placeColUhr);
+  // Handy (seit v276): läuft die Stoppuhr und ist ihre Zeile weggescrollt, schwebt sie oben rechts unter der Kopfzeile
+  // (Desktop: Spaltenkopf bleibt ohnehin oben stehen)
+  function uhrFloatEl(){
+    var el = document.getElementById("uhrFloat");
+    if(!el){ el = document.createElement("div"); el.id = "uhrFloat"; document.body.appendChild(el); }
+    return el;
+  }
+  function updateUhrFloat(){
+    var el = uhrFloatEl();
+    var on = !isCols() && currentProdId && currentArt === "buehne" && uhrMin() !== null;
+    if(!on){ el.classList.remove("zeigen"); el.innerHTML = ""; return; }
+    if(!(uhrKorr && el.querySelector("#uhrInp"))) el.innerHTML = uhrHtml();
+    checkUhrFloat();
+  }
+  function checkUhrFloat(){
+    var el = document.getElementById("uhrFloat"); if(!el || !el.firstChild) return;
+    var hd = document.querySelector("header.top"), top = Math.max(0, hd ? hd.getBoundingClientRect().bottom : 0);
+    var src = mainEl.querySelector(".bv-row > .uhr");
+    var weg = !src || src.getBoundingClientRect().bottom < top + 2;
+    var war = el.classList.contains("zeigen");
+    el.style.top = Math.round(top + 8) + "px";
+    el.classList.toggle("zeigen", weg);
+    if(war !== weg && uhrMenu){ uhrMenu = false; uhrKorr = false; renderList(); return; }   // Wechsel Zeile ↔ schwebend: offenes Menü schliessen (sonst toggelt der nächste Tipp falsch)
+    if(!weg){ var pp = el.querySelector(".uhr-pop"); if(pp) pp.remove(); }                 // versteckt: kein zweites Menü / Eingabefeld
+  }
+  // Eingabefeld KORR: das der sichtbaren Uhr (schwebend oder in der Zeile)
+  function uhrInpEl(){ return document.querySelector("#uhrFloat.zeigen #uhrInp") || document.getElementById("uhrInp"); }
+  window.addEventListener("scroll", function(){ checkUhrFloat(); }, { passive: true, capture: true });
   function uhrTick(){
     if(!currentProdId || !uhrStart()) return;
+    var m0 = uhrMin();
+    if(m0 !== null) document.querySelectorAll(".col-head .uhr-v, #uhrFloat .uhr-v").forEach(function(v){ v.textContent = formatElapsed(m0); });
     var root = isCols() ? (colEl("buehne") && colEl("buehne").querySelector(".col-body")) : (currentArt === "buehne" ? mainEl : null);
     if(root) withArt("buehne", function(){ applyUhr(root); });
   }
@@ -6346,7 +6405,7 @@
     if(a === "inp") return;   // Eingabefeld: normal tippen
     if(a === "start"){ uhrSet(Date.now()); uhrMenu = false; }
     else if(a === "menu"){ uhrMenu = !uhrMenu; uhrKorr = false; }
-    else if(a === "korr"){ uhrKorr = true; renderList(); var fi = document.getElementById("uhrInp"); if(fi){ fi.focus(); fi.select(); } return; }
+    else if(a === "korr"){ uhrKorr = true; renderList(); var fi = uhrInpEl(); if(fi){ fi.focus(); fi.select(); } return; }
     else if(a === "set"){ uhrApplyInp(); return; }
     else if(a === "minus" && st) uhrSet(st + 60000);
     else if(a === "plus" && st) uhrSet(st - 60000);
@@ -6355,7 +6414,7 @@
   }, true);
   // KORR: eingegebene Zeit übernehmen – Start so setzen, dass die Uhr jetzt diese Zeit zeigt
   function uhrApplyInp(){
-    var fi = document.getElementById("uhrInp");
+    var fi = uhrInpEl();
     var raw = fi ? fi.value.trim().replace(",", ".") : "";
     var v = /^-?\d+([.:]\d{1,2})?$/.test(raw) ? parseElapsed(raw) : NaN;   // nur Zahlen wie 15, 0.15, 1.05
     if(isNaN(v)){ if(fi){ fi.classList.add("bad"); fi.focus(); } return; }
