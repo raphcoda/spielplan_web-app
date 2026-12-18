@@ -2408,7 +2408,7 @@
     <li>Lädt die Produktion als ZIP herunter: DOKU (Bühne, Tonregie, Setup) als PDF, Bühnenpläne, Fotos und im Ordner „Dokumente“ alle Dateien aus DOC bei Tonregie und Setup – entpackt ein Ordner „Dokumentation_Produktion_Datum“.</li>
     <li><b>Desktop:</b> Download-Knopf oben rechts. <b>Handy:</b> Menü ☰ → „Download Doku“.</li>
   </ul>
-  <p class="info-ver"><span id="infoVer">v_ton_ap_gh_a_171226_1543</span><span class="info-brand">TON UND BILD · OPERNHAUS ZÜRICH</span></p>
+  <p class="info-ver"><span id="infoVer">v_ton_ap_gh_a_181226_1026</span><span class="info-brand">TON UND BILD · OPERNHAUS ZÜRICH</span></p>
 </div></div>
 <div id="printAsk" hidden><div class="info-panel print-ask" role="dialog" aria-modal="true" aria-labelledby="printAskTitle">
   <h3 id="printAskTitle">Drucken</h3>
@@ -3233,6 +3233,7 @@
   var CABLE_CHANCE = 0.6;
   var cableState = { raf: 0, lastPhase: null, show: false, rate: 1, obst: null };
   var HOP_SPEED = 2.6;        // Desktop: während des Sprungs läuft der 18-s-Zyklus schneller
+  var TON_JUMP_W = 26, TON_JUMP_H = 17, TON_JUMP_RATE = 5;   // v279 Handy: Sprung über „TON“ (Anlauf/Landung je px vor/nach dem Wort, Höhe, Tempo)
   var HOP_SPEED_MOBILE = 4;   // Handy: Hüpfer (v144 etwas langsamer)
   var TON_GAP = 0.3;          // Handy: Abstand Füsse ↔ „TON“ (fast berühren)
   var MOBILE_OBSTACLES = [".wk-cable", ".wk-spk", ".wk-ton"]; // Handy: Kabel, Lautsprecher, „TON“
@@ -3421,18 +3422,29 @@
         [ holdSeg(1.2, { x:C.x+17, y:HY, dir:1, rot:0 }, function(t){ return WAVE(t); }), turnSeg(C.x+17, -1), walkSeg(C.x+17, C.x+14, -1) ],
         trickB(-1), [ walkSeg(C.x-17, Math.min(X0, C.x-17), -1) ]);
     } else if(kind === "L"){
-      // L (seit v272): am linken Ende jedes zweite Mal mit dem Rücken an „TONDOKU“ anlehnen und kurz durchatmen
-      var xLean = C.titleR + 2.6, BREATH = 2.6;
+      // L (seit v272; v279 neu): am linken Ende jedes zweite Mal – zum „U“ von „TONDOKU“ gewandt, nach vorn geneigt,
+      // mit beiden Armen am Buchstaben abgestützt, kurz durchatmen, aufrichten, umdrehen und zurücklaufen
+      var LEANF = { a:.05, l1:[-.12,-.12], l2:[.16,.16], r1:[1.28,1.36], r2:[1.18,1.3] };
+      var xLean = C.titleR + 6.9, BREATH = 2.6, LR = .3;
       segs = [];
-      if(Math.abs(xLean - X0) > .5) segs.push(walkSeg(X0, xLean, xLean < X0 ? -1 : 1));
+      if(Math.abs(xLean - X0) > .5) segs.push(walkSeg(X0, xLean, -1));
       segs = segs.concat([
-        seg(.25, function(u){ return { x:xLean, y:HY, dir:1, rot:0, p:STAND }; }),   // umdrehen, Rücken zur Schrift
-        seg(.35, function(u){ var e = ease(u); return { x:xLean, y:HY + .4*e, dir:1, rot:lerp(0, -.3, e), p:STAND }; }),
+        seg(.4, function(u){ var e = ease(u); return { x:xLean, y:HY + .5*e, dir:-1, rot:lerp(0, LR, e), p:mix(STAND, LEANF, e) }; }),   // vorbeugen, Hände an die Schrift
         seg(BREATH, function(u){ var t = u*BREATH, b = Math.sin(t*2*PI*.85);
-          return { x:xLean, y:HY + .4 - .35*b, dir:1, rot:-.3 + .03*b, p:mix(STAND, TADA, .08 + .06*b) }; }),   // ruhig ein- und ausatmen
-        seg(.35, function(u){ var e = ease(u); return { x:xLean, y:HY + .4*(1-e), dir:1, rot:lerp(-.3, 0, e), p:STAND }; })
+          return { x:xLean, y:HY + .5 - .3*b, dir:-1, rot:LR - .025*b, p:mix(LEANF, STAND, .04 + .04*b) }; }),   // ruhig ein- und ausatmen
+        seg(.35, function(u){ var e = ease(u); return { x:xLean, y:HY + .5*(1-e), dir:-1, rot:lerp(LR, 0, e), p:mix(LEANF, STAND, e) }; }),
+        seg(.2, function(u){ return { x:xLean, y:HY, dir:1, rot:0, p:STAND }; })   // umdrehen
       ]);
       if(Math.abs(xLean - X0) > .5) segs.push(walkSeg(xLean, X0, 1));
+      return segs;
+    } else if(kind === "T"){
+      // T (seit v278, Desktop): auf „TON & BILD“ – genau der Tanz von F am i-Knopf, an Ort und Stelle; G = Fusshöhe auf dem Schriftzug
+      var DANCE_T = 1.8, DHZ_T = 2.4, D0 = (C && C.dir) || 1;   // D0: Blickrichtung am Anfang (Rückweg -1)
+      segs = [
+        seg(DANCE_T, function(u){ var t = u*DANCE_T, w = Math.sin(t*2*PI*DHZ_T), b = Math.abs(Math.sin(t*2*PI*DHZ_T));
+          return { x:X0 + .5*w, y:HY + .6*b, dir:(Math.sin(t*2*PI*DHZ_T/2) >= 0 ? D0 : -D0), rot:.16*w, p:mix(STAND, TADA, .5 + .5*Math.sin(t*2*PI*DHZ_T + PI/2)) }; }),
+        seg(.15, function(u){ return { x:X0, y:HY, dir:D0, rot:0, p:STAND }; })
+      ];
       return segs;
     } else if(kind === "F"){
       // F (seit v270, v272/v273 neu): auf den Knopf (Handy ☰, Desktop i) hüpfen, oben lustig wackeln/tanzen,
@@ -3455,7 +3467,7 @@
         seg(.2, function(u){ return { x:xL, y:HY + 1.4*Math.sin(PI*u), dir:-1, rot:0, p:mix(STAND, TUCK, .5*Math.sin(PI*u)) }; })
       ];
       // zurück: kurze, schnelle Hüpfer bei ⅓ und ⅔ des Wegs (kein Winken)
-      var xEnd = Math.min(X0, xL), hopAt = [lerp(xL, xEnd, 1/3), lerp(xL, xEnd, 2/3)], xCur = xL;
+      var xEnd = Math.min(X0, xL), hopAt = C.kind === "menu" ? [] : [lerp(xL, xEnd, 1/3), lerp(xL, xEnd, 2/3)], xCur = xL;   // Handy (v279): ohne Hüpfer
       hopAt.forEach(function(hx){
         if(xCur - hx < 4) return;   // zu kurz – kein Hüpfer
         segs.push(walkSeg(xCur, hx + 1.5, -1));
@@ -3540,6 +3552,19 @@
     lane.classList.add("trick");
     return true;
   }
+  // v278: Tanz auf „TON & BILD“ (Desktop, Weg nach rechts, Mitte des Schriftzugs)
+  function startLogoDance(lane, walker, dir){
+    var L = lupeGeom(), hop = walker.querySelector(".wk-hop");
+    if(!L || !hop) return false;
+    var hr = hop.getBoundingClientRect();
+    if(!hr.width) return false;
+    var lb = logoGlyphBox();
+    var G = lb ? lb.top - .3 : hr.top + hr.height * .98, X0 = hr.left + hr.width / 2;   // Füsse direkt auf den Buchstaben
+    var segs = buildLupeTrick("T", { dir: dir || 1 }, G, X0);
+    lupeTrick = { kind:"T", segs:segs, total:segs.reduce(function(a, s){ return a + s.d; }, 0), t0:performance.now(), last:performance.now(), L0:L, G:G };
+    lane.classList.add("trick");
+    return true;
+  }
   var leanCount = 0;
   function startLeanTrick(lane, walker){
     var L = lupeGeom(), h1 = document.getElementById("appTitle");
@@ -3556,6 +3581,12 @@
   function endLupeTrick(lane){
     if(!lupeTrick) return;
     var done = performance.now() - lupeTrick.t0 >= lupeTrick.total*1000 - 50, wasLean = lupeTrick.kind === "L";
+    if(lupeTrick.kind === "T"){   // nach dem Tanz auf „TON & BILD“ einfach weiterlaufen (Zyklus nicht verschieben)
+      lupeTrick = null;
+      if(lane) lane.classList.remove("trick");
+      var elT = document.getElementById("lupeTrickSvg"); if(elT) elT.innerHTML = "";
+      return;
+    }
     if(wasLean){   // nach dem Anlehnen nicht noch winken: an den Anfang des nächsten Zyklus springen
       lupeTrick = null;
       if(done && lane && lane.getAnimations) lane.getAnimations({ subtree: true }).forEach(function(a){
@@ -3640,6 +3671,11 @@
         cableState.helloPhase = null; // pro Weg einmal winken
         // Handy: am rechten Ende angekommen -> Kunststück an der Lupe (ohne, C, A, B reihum)
         // v270: Handy und Desktop (am ☰- bzw. i-Knopf). Früher nur bei Laufbahn „front“ – die gibt es seit dem Namen TONDOKU (kein „F“) nicht mehr
+        // v279 Desktop: links (beim Schloss) nur halb so lange winken – Zyklus um die halbe Wink-Phase (5 %) vorspulen
+        if(phase === "waveL" && logoBox && lane.getAnimations) lane.getAnimations({ subtree: true }).forEach(function(a){
+          if(["wkTravel", "wkFace", "wkMovingVis", "wkStandingVis"].indexOf(a.animationName) < 0 || a.currentTime == null) return;
+          var dur = a.effect.getTiming().duration || 18000; a.currentTime = a.currentTime + dur * .05;
+        });
         if((phase === "waveR" && startLupeTrick(lane, walker)) ||
            (phase === "waveL" && (leanCount++ % 2 === 1) && startLeanTrick(lane, walker))){   // v272: jedes zweite Mal links an „TONDOKU“ anlehnen
           setWalkerRate(lane, 0);
@@ -3647,10 +3683,16 @@
           return;
         }
       }
-      var y = 0, inHop = false;
+      var y = 0, inHop = false, tonJump = false;
       var obst = cableState.obst || cable;
       var walkOver = obst.classList.contains("wk-ton"); // „TON“: drüber laufen statt hüpfen
-      if(walkOver && cableState.show && (phase === "right" || phase === "left")){
+      if(walkOver && !logoBox && cableState.show && (phase === "right" || phase === "left")){
+        // Handy (seit v279): langer, weiter Sprung über „TON“ – früh abspringen, spät landen
+        var tr0 = document.createRange(); tr0.selectNodeContents(obst);
+        var tb0 = tr0.getBoundingClientRect(), wj = walker.getBoundingClientRect();
+        var adj = Math.abs((wj.left + wj.width / 2) - (tb0.left + tb0.width / 2)), RJ = tb0.width / 2 + TON_JUMP_W;
+        if(adj < RJ){ y = -TON_JUMP_H * (1 - (adj / RJ) * (adj / RJ)); tonJump = true; }
+      } else if(walkOver && cableState.show && (phase === "right" || phase === "left")){
         var tr = document.createRange(); tr.selectNodeContents(obst);
         var tb = tr.getBoundingClientRect();
         y = Math.min(y, climbOffset(walker, { left: tb.left, right: tb.right, top: tb.top + tb.height * 0.12 }, TON_GAP));
@@ -3663,6 +3705,7 @@
         if(ad < R){ y = -H * (1 - (ad / R) * (ad / R)); inHop = true; }
       }
       var jumping = false, squatting = false, armsUp = false, hello = false, rateOverride = null;
+      if(tonJump){ jumping = true; rateOverride = TON_JUMP_RATE; }
       // Desktop: über „TON & BILD“ klettern, in der Mitte kurz zum Zuschauer winken,
       // am Ende in Laufrichtung in die Hocke hinunterspringen (wie am Handy)
       if(logoBox && (phase === "right" || phase === "left")){
@@ -3670,24 +3713,45 @@
         var dir = phase === "right" ? 1 : -1;
         var exitEdge = dir > 0 ? logoBox.right + 4 : logoBox.left - 4;
         var past = (lcx - exitEdge) * dir;          // > 0: über die Kante hinaus (in Laufrichtung)
-        var LFALL = 22, LSQUAT = 6;
+        // v278b: nach rechts ein flotter, weiter Sprung wie vom i-Knopf (kurz federn, direkt weiterlaufen);
+        // nach links bleibt der bisherige lange Sprung mit Hocke
+        var LDUNK = 64;                                  // Anlauf-/Flugstrecke des Dunks vor „TON & BILD“ (Rückweg)
+        var LFALL = 40, LSQUAT = 3, LARC = 5;            // v279: auf beiden Wegen flott und weit hinunter (wie vom i-Knopf)
+        var LRJ = 1.9, LRS = 0.9;
         if(past > 0 && past < LFALL){
           var lfeet = wl.top + wl.height * (19.3 / 20) + 1;
           var llift = Math.min(0, logoBox.top - lfeet - 3);
           var lk = past / LFALL;
-          y = Math.min(y, llift * (1 - lk * lk) - Math.sin(lk * Math.PI) * 3);
-          if(lk < 0.9){ jumping = true; rateOverride = 0.6; } else { squatting = true; rateOverride = 0.15; }
+          y = Math.min(y, llift * (1 - lk * lk) - Math.sin(lk * Math.PI) * LARC);
+          if(lk < 0.92){ jumping = true; rateOverride = LRJ; } else { squatting = true; rateOverride = LRS; }
         } else if(past >= LFALL && past < LFALL + LSQUAT){
-          squatting = true; rateOverride = 0.15;    // Landung in der Hocke, kurz verharren
+          squatting = true; rateOverride = LRS;     // Landung in der Hocke (nach rechts nur kurz federn)
+        } else if(dir < 0 && (lcx - (logoBox.right + 4)) > -5 && (lcx - (logoBox.right + 4)) < LDUNK){
+          // v278b: Rückweg – früh abspringen, lange fliegen (Dunk, Arme hoch), auf dem Schriftzug federnd landen
+          var dd = lcx - (logoBox.right + 4), dfeet = wl.top + wl.height * (19.3 / 20) + 1;
+          var dlift = Math.min(0, logoBox.top - dfeet - 3);
+          if(dd > 0){
+            var dk = 1 - dd / LDUNK;                          // 0 = Absprung … 1 = Landung
+            y = Math.min(y, dlift * dk - Math.sin(dk * Math.PI) * 11);
+            if(dk < .1){ squatting = true; rateOverride = 0.5; }
+            else if(dk < .82){ armsUp = true; rateOverride = 0.85; }
+            else { jumping = true; rateOverride = 0.85; }
+          } else { y = Math.min(y, dlift); squatting = true; rateOverride = 0.3; }   // Landung in der Hocke
         } else if(past <= 0){
           y = Math.min(y, climbOffset(walker, logoBox));
-          // Mitte des Schriftzugs erreicht: einmal pro Weg stehen bleiben und winken
+          // Mitte des Schriftzugs erreicht: einmal pro Weg stehen bleiben – nach rechts (seit v278) kurz tanzen
+          // (wie am i-Knopf, nur kleiner und kürzer), nach links winken wie bisher
           var lmid = (logoBox.left + logoBox.right) / 2;
           if((lcx - lmid) * dir >= 0 && cableState.helloPhase !== phase){
             cableState.helloPhase = phase;
             cableState.helloUntil = performance.now() + 1600;
+            cableState.logoDanced = false;
           }
-          if(cableState.helloPhase === phase && performance.now() < cableState.helloUntil){ hello = true; rateOverride = 0; }
+          if(cableState.helloPhase === phase && !cableState.logoDanced){
+            // auf beiden Wegen (seit v279; vorher zurück winken): genau derselbe Tanz wie am i-Knopf (Kunststück „T“), danach weiterlaufen
+            cableState.logoDanced = true;
+            if(startLogoDance(lane, walker, dir)){ setWalkerRate(lane, 0); hop.style.transform = ""; cableState.raf = requestAnimationFrame(cableTick); return; }
+          }
         }
       }
       // v273: auch auf dem Weg nach rechts zwei kurze, schnelle Hüpfer (bei ⅓ und ⅔ der Laufbahn), nicht an Hindernis/Schriftzug
@@ -3696,6 +3760,8 @@
         var near = false;
         if(cableState.show && obst){ var or3 = obst.getBoundingClientRect(); near = Math.abs(wc3 - (or3.left + or3.width / 2)) < or3.width / 2 + 22; }
         if(logoBox && wc3 > logoBox.left - 30 && wc3 < logoBox.right + 30) near = true;
+        // seit v278 Desktop, seit v279 auch Handy: keine Hüpfer beim normalen Laufen (nur über Hindernisse und am Knopf)
+        near = true;
         if(!near) [1/3, 2/3].forEach(function(fr){
           var hx = lrr.left + 11 + (lrr.width - 22) * fr, k = (wc3 - (hx - 6)) / 12;
           if(k > 0 && k < 1){ y = -4.2 * Math.sin(Math.PI * k); jumping = true; rateOverride = 2.4; }
