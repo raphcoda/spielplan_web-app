@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <title>TONDOKU</title>
+<!-- v280: Ladezeit – Verbindungen zu Firebase früh aufbauen und die beiden Firebase-Skripte sofort mitladen (nur Hinweise an den Browser, Ablauf unverändert) -->
+<link rel="preconnect" href="https://www.gstatic.com">
+<link rel="preconnect" href="https://notizen-webapp-ton-default-rtdb.europe-west1.firebasedatabase.app">
+<link rel="dns-prefetch" href="https://notizen-webapp-ton-default-rtdb.europe-west1.firebasedatabase.app">
+<link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js">
+<link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.13.0/firebase-database-compat.js">
 <style>
   /* Immer dunkel – auch wenn das Handy auf hell steht */
   :root{
@@ -1707,7 +1713,17 @@
   .lk-btns{ display:flex; flex-direction:column; gap:8px; margin-top:12px; }
   .lk-btns button{ font:inherit; font-size:15px; font-weight:700; height:44px; border-radius:12px; cursor:pointer; -webkit-tap-highlight-color:transparent; }
   .lk-btns .lk-ok{ border:none; background:var(--accent); color:var(--accent-ink); }
-  .lk-btns .lk-remove{ border:1px solid var(--field-line); background:none; color:var(--text); font-weight:600; }
+  .lk-btns .lk-remove{ border:1px solid var(--accent); background:none; color:var(--text); font-weight:600; }
+  .lk-panel{ position:relative; max-height:calc(100dvh - 24px); overflow-y:auto; }
+  .lk-tt{ position:relative; }
+  .lk-help{ position:absolute; left:100%; top:50%; margin:-12px 0 0 8px; width:24px; height:24px; border-radius:50%; border:1px solid var(--field-line); background:none; color:var(--text-dim); font:inherit; font-size:13px; font-weight:700; line-height:1; padding:0; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .lk-help.on{ border-color:var(--ka); color:var(--ka); }
+  .lk-helptxt{ margin:12px 0 0; padding:10px 12px; border-radius:10px; background:rgba(143,227,219,.08); border:1px solid rgba(143,227,219,.30); font-size:13px; line-height:1.45; color:var(--text); text-align:left; }
+  .lk-helptxt b{ display:block; color:var(--ka); margin:0 0 3px; }
+  .lk-helptxt ul{ margin:0 0 8px; padding-left:18px; }
+  .lk-helptxt ul:last-of-type{ margin-bottom:6px; }
+  .lk-helptxt li{ margin:2px 0; }
+  .lk-helptxt p{ margin:0; color:var(--text-dim); }
   .lk-btns .lk-cancel{ border:none; background:none; color:var(--text-dim); font-weight:600; height:36px; }
   /* Bühnenverstärkung Ja/Nein: Zeile über dem ersten Bühne-Eintrag (mobil und Desktop) */
   .bv-row{
@@ -1848,12 +1864,15 @@
   .foto-head button.foto-dl{ display:flex; align-items:center; justify-content:center; width:32px; height:32px; padding:0; }   /* seit v267: Download-Pfeil statt „Alle herunterladen“ */
   .foto-head button.foto-dl svg{ width:20px; height:20px; display:block; }
   #fotoDlg.near .foto-panel, #docDlg.near .foto-panel{ width:360px; }
+  #fotoDlg.near .foto-panel{ width:500px; max-width:calc(100vw - 24px); }   /* v286: Desktop-Fotoliste breiter … */
+  #fotoDlg.near .foto-thumb{ width:176px; height:132px; }                   /* … Vorschaubilder doppelt so gross (88×66 → 176×132) */
   .foto-add{ display:flex; gap:8px; margin:0 0 12px; }
   .foto-add button{
     flex:1 1 0; height:44px; border-radius:12px; font:inherit; font-size:15px; font-weight:800; cursor:pointer;
     display:flex; align-items:center; justify-content:center; gap:8px; border:1px solid var(--line); background:none; color:var(--text);
   }
   .foto-add button.main{ border:none; background:var(--accent); color:var(--accent-ink); }
+  .foto-add button:not(.main){ border-color:var(--accent); }   /* v283: „Aus Gallery“ mit orangem Rahmen, besser sichtbar */
   .foto-add button svg{ width:20px; height:20px; }
   .foto-drop{
     display:block; width:100%; margin:0 0 12px; font:inherit; font-size:13px; line-height:1.4; text-align:center; color:var(--text-dim);
@@ -1868,6 +1887,7 @@
     flex:0 0 auto; width:88px; height:66px; border-radius:7px; border:1px solid #3a3a3a; background:#2a2a2a center/cover no-repeat;
     padding:0; cursor:zoom-in; display:flex; align-items:center; justify-content:center; color:#777; font-size:11px;
   }
+  @media (max-width:699px){ #fotoDlg .foto-thumb{ width:106px; height:79px; } }   /* v285: Handy – Fotoliste 20 % grössere Vorschaubilder (88×66 → 106×79), Beschriftung entsprechend kürzer */
   .foto-cap{
     flex:1 1 auto; min-width:0; height:36px; border-radius:8px; border:1px solid var(--line); background:var(--bg); color:var(--text);
     font:inherit; font-size:16px; padding:0 10px;
@@ -1883,10 +1903,13 @@
   .foto-confirm{ list-style:none; margin:2px 0 6px; }
   .foto-del-all{ display:block; margin:14px 0 0 auto; background:none; border:none; font:inherit; font-size:13px; font-weight:700; color:var(--warn); cursor:pointer; padding:4px 0; }
   .foto-all-confirm{ margin-top:12px; }
+  .foto-dl-ask{ margin:0 0 12px; background:rgba(143,227,219,.10); }   /* v283: Rückfrage Download – kein Warnrot */
+  .foto-dl-ask .prod-dd-confirm-yes{ background:var(--ka); color:#111; }
   .foto-empty{ font-size:13px; color:var(--text-dim); margin:4px 0 2px; }
   .foto-locked{ margin:0 0 12px; padding:9px 12px; border-radius:10px; border:1px solid rgba(226,119,90,.45); background:rgba(226,119,90,.10);
     font-size:14px; line-height:1.4; color:var(--text); }
   .foto-locked b{ color:var(--warn); }
+  .foto-locked-1{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding:6px 12px; }   /* gesperrt: knapp, eine Zeile */
   .foto-hint{ font-size:12px; color:var(--text-dim); margin:10px 0 0; line-height:1.4; }
   .foto-busy{ font-size:13px; color:var(--text-dim); margin:0 0 10px; }
   /* Vollbild */
@@ -1920,6 +1943,23 @@
   .fl-foot{ margin-top:12px; display:flex; justify-content:flex-end; }
   .fl-unlink{ border:1px solid var(--line); background:none; color:var(--text-dim); border-radius:8px; height:32px; padding:0 12px; font:inherit; font-size:13px; font-weight:600; cursor:pointer; }
   @media (max-width:520px){ .fl-grid{ grid-template-columns:1fr 1fr; gap:10px; } }
+  /* v283: Foto-Auswahl im Eintrag – alle Vorschauen gleich gross, ganzes Bild sichtbar (contain);
+     Handy eine Spalte untereinander, Desktop grössere Kacheln; Kopf und Fuss mit „Schliessen“ bleiben beim Scrollen sichtbar */
+  #fotoLinkDlg .fl-panel, #fotoDlg .foto-panel{ padding-top:0; }
+  #fotoLinkDlg .fl-panel > .foto-head, #fotoDlg .foto-panel > .foto-top{ position:sticky; top:0; z-index:3; background:var(--surface); margin:0 -16px 8px; padding:14px 16px 8px; }   /* Kopf mit „Schliessen“ (Fotos: dazu „Foto machen / Aus Gallery“) bleibt beim Scrollen stehen */
+  #fotoDlg .foto-top .foto-add{ margin-bottom:4px; }
+  #fotoDlg .foto-head h3{ flex:0 1 auto; }
+  #fotoDlg .foto-head button.foto-dl{ margin-left:-2px; }
+  #fotoDlg .foto-head [data-foto="close"]{ margin-left:auto; }   /* Download-Pfeil knapp rechts neben „Fotos n / N · Grösse“, „Schliessen“ bleibt rechts */
+  #fotoLinkDlg .fl-img{ aspect-ratio:4/3; background-size:contain; background-color:#161616; }
+  @media (max-width:699px){
+    #fotoLinkDlg .fl-grid, #fotoLinkDlg .fl-grid.fl-two{ grid-template-columns:1fr; gap:14px; }
+  }
+  @media (min-width:700px){
+    #fotoLinkDlg .fl-panel, #fotoLinkDlg .fl-panel:has(.fl-two){ max-width:960px; width:92vw; max-height:88vh; }
+    #fotoLinkDlg .fl-grid{ grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:16px; }
+    #fotoLinkDlg .fl-grid.fl-two{ grid-template-columns:1fr 1fr; }
+  }
   /* Leiste oben rechts im Vollbild eines verknüpften Fotos (seit v268) */
   .iv-linkbar{ position:absolute; top:calc(8px + env(safe-area-inset-top, 0px)); right:8px; z-index:3; display:flex; align-items:center; gap:6px; flex-wrap:nowrap; justify-content:flex-end;
     max-width:calc(100% - 16px); padding:4px; border-radius:9px; background:rgba(0,0,0,.55); }
@@ -2408,7 +2448,7 @@
     <li>Lädt die Produktion als ZIP herunter: DOKU (Bühne, Tonregie, Setup) als PDF, Bühnenpläne, Fotos und im Ordner „Dokumente“ alle Dateien aus DOC bei Tonregie und Setup – entpackt ein Ordner „Dokumentation_Produktion_Datum“.</li>
     <li><b>Desktop:</b> Download-Knopf oben rechts. <b>Handy:</b> Menü ☰ → „Download Doku“.</li>
   </ul>
-  <p class="info-ver"><span id="infoVer">v_ton_ap_gh_a_181226_1026</span><span class="info-brand">TON UND BILD · OPERNHAUS ZÜRICH</span></p>
+  <p class="info-ver"><span id="infoVer">v_ton_ap_gh_a_211226_1014</span><span class="info-brand">TON UND BILD · OPERNHAUS ZÜRICH</span></p>
 </div></div>
 <div id="printAsk" hidden><div class="info-panel print-ask" role="dialog" aria-modal="true" aria-labelledby="printAskTitle">
   <h3 id="printAskTitle">Drucken</h3>
@@ -4649,7 +4689,7 @@
   function renderLockDlg(shake){
     if(!lockDlg){ lockDlgEl.hidden = true; lockDlgEl.innerHTML = ""; return; }
     var h = '<div class="lk-panel" role="dialog" aria-modal="true" aria-label="Entsperren">' +
-      '<div class="lk-title">' + "Produktion entsperren" + '</div>' +
+      '<div class="lk-title"><span class="lk-tt">' + "Produktion entsperren" + (lockDlg.step === "name" ? '<button type="button" class="lk-help' + (lockDlg.help ? ' on' : '') + '" data-k="help" title="Was bedeutet das?" aria-label="Erklärung">?</button>' : '') + '</span></div>' +
       (lockDlg.label ? '<div class="lk-sub">' + esc(lockDlg.label) + '</div>' : '');
     if(lockDlg.step === "code"){
       h += '<div class="lk-dots' + (shake ? ' err' : '') + '">' + [0, 1, 2, 3].map(function(i){ return '<i' + (i < lockDlg.code.length ? ' class="on"' : '') + '></i>'; }).join("") + '</div>' +
@@ -4659,6 +4699,17 @@
         '</div>';
     } else {
       var last = ""; try{ last = localStorage.getItem(KUERZEL_KEY) || ""; }catch(e){}
+      if(lockDlg.help) h += '<div class="lk-helptxt">' +
+        '<b>Zum Ändern öffnen (kurzfristig)</b><ul>' +
+          '<li>Nur auf diesem Gerät offen – für alle anderen bleibt die Produktion gesperrt.</li>' +
+          '<li>Jede Änderung wird mit Kürzel und Uhrzeit vermerkt („geändert: RA · 20.12 18:30“).</li>' +
+          '<li>Sperrt sich von selbst wieder: Schloss antippen, andere Produktion wählen oder App neu laden.</li></ul>' +
+        '<b>Sperre ganz aufheben</b><ul>' +
+          '<li>Sperre wird für alle Geräte gelöscht – jeder kann ohne Code ändern.</li>' +
+          '<li>Änderungen werden danach nicht mehr mit Kürzel vermerkt (nur das Aufheben selbst).</li>' +
+          '<li>Bleibt offen, bis jemand wieder aufs Schloss tippt.</li></ul>' +
+        '<p>Im Alltag: „Zum Ändern öffnen“. „Ganz aufheben“ eher, wenn eine Produktion eingerichtet wird und mehrere daran arbeiten.</p>' +
+        '</div>';
       h += '<label class="lk-label" for="lockKInput">Namenskürzel (2–4 Buchstaben)</label>' +
         '<input type="text" class="lk-input" id="lockKInput" maxlength="4" value="' + esc(lockDlg.k != null ? lockDlg.k : last) + '" autocomplete="off" autocapitalize="characters" spellcheck="false">' +
         '<div class="lk-msg">' + esc(lockDlg.err) + '</div>' +
@@ -4685,6 +4736,7 @@
       else { lockDlg.code = ""; lockDlg.err = "Falscher Code"; renderLockDlg(true); }
       return;
     }
+    if(k === "help"){ var hi = document.getElementById("lockKInput"); if(hi) lockDlg.k = hi.value; lockDlg.help = !lockDlg.help; renderLockDlg(); return; }
     if(k !== "open" && k !== "remove") return;
     var inp = document.getElementById("lockKInput");
     var kz = String(inp ? inp.value : "").trim().toUpperCase();
@@ -4763,6 +4815,135 @@
       .sort(function(a, b){ return (a.o || a.t || 0) - (b.o || b.t || 0); }));
   }
   var bpLocal = {};    // fileId -> Datensatz, nur wenn Firebase nicht verfügbar ist (z. B. Vorschau)
+  // ---- v281: Bühnenpläne im Gerätespeicher (IndexedDB „tondoku-cache“, Ablage „bp“) ----
+  // Nur ein Zwischenspeicher zum schnelleren Öffnen: Schlüssel = Datei-ID, gültig nur bei gleichem Upload-Datum (bp.t).
+  // Fehlt IndexedDB oder klappt etwas nicht, wird wie bisher aus der Datenbank geladen. Höchstens BP_CACHE_MAX Pläne.
+  var BP_CACHE_MAX = 30, bpIdbP = null;
+  function bpCacheVer(f){ return String((f && (f.t || f.size)) || ""); }
+  function bpIdb(){
+    if(bpIdbP) return bpIdbP;
+    bpIdbP = new Promise(function(res){
+      try{
+        if(!window.indexedDB){ res(null); return; }
+        var rq = indexedDB.open("tondoku-cache", 3);   // v1: „bp“ (Pläne), v2 (v282): dazu „f“ (Fotos + Vorschaubilder), v3 (v285): „fu“ (nur „zuletzt benutzt“ je Foto)
+        rq.onupgradeneeded = function(){
+          var d = rq.result;
+          try{ if(!d.objectStoreNames.contains("bp")) d.createObjectStore("bp"); }catch(e){}
+          try{ if(!d.objectStoreNames.contains("f")) d.createObjectStore("f"); }catch(e){}
+          try{ if(!d.objectStoreNames.contains("fu")) d.createObjectStore("fu"); }catch(e){}
+        };
+        rq.onsuccess = function(){ var d = rq.result; try{ d.onversionchange = function(){ try{ d.close(); }catch(e){} bpIdbP = null; }; }catch(e){} res(d); };
+        rq.onerror = rq.onblocked = function(){ res(null); };
+        setTimeout(function(){ res(null); }, 1500);
+      }catch(e){ res(null); }
+    });
+    return bpIdbP;
+  }
+  function bpCacheGet(id, ver){
+    return Promise.race([bpIdb().then(function(dbi){
+      if(!dbi) return null;
+      return new Promise(function(res){
+        try{
+          var rq = dbi.transaction("bp", "readonly").objectStore("bp").get(id);
+          rq.onsuccess = function(){ var v = rq.result; res(v && v.ver === ver && v.blob ? v.blob : null); };
+          rq.onerror = function(){ res(null); };
+        }catch(e){ res(null); }
+      });
+    }), new Promise(function(res){ setTimeout(function(){ res(null); }, 2000); })]).catch(function(){ return null; });
+  }
+  function bpCachePut(id, ver, blob){
+    bpIdb().then(function(dbi){
+      if(!dbi) return;
+      try{
+        var st = dbi.transaction("bp", "readwrite").objectStore("bp");
+        st.put({ ver: ver, blob: blob, used: Date.now() }, id);
+        // aufräumen: nur die zuletzt benutzten BP_CACHE_MAX behalten
+        var all = [], cur = st.openCursor();
+        cur.onsuccess = function(){
+          var c = cur.result;
+          if(c){ all.push({ k: c.key, u: (c.value && c.value.used) || 0 }); c.continue(); return; }
+          all.sort(function(a, b){ return b.u - a.u; }).slice(BP_CACHE_MAX).forEach(function(x){ try{ st.delete(x.k); }catch(e){} });
+        };
+      }catch(e){}
+    }).catch(function(){});
+  }
+  // ---- v282: Fotos (und Vorschaubilder „<id>_t“) im Gerätespeicher, Ablage „f“ ----
+  // Ein Foto ändert sich unter seiner ID nie (neues Foto = neue ID) – darum gilt ein gespeicherter Datensatz,
+  // bis das Foto gelöscht wird. Höchstens FOTO_CACHE_MAX Einträge (zuletzt benutzte bleiben).
+  var FOTO_CACHE_MAX = 400;
+  // v285: Lesen nur „readonly“ (alle Vorschaubilder gleichzeitig); „zuletzt benutzt“ steht klein in „fu“ und wird gesammelt nachgeführt;
+  // Aufräumen liest nur Schlüssel + Zeitstempel (keine Fotodaten), einige Sekunden nach dem letzten Speichern.
+  var fotoUsedQ = {}, fotoUsedT = 0, fotoCleanT = 0, fotoCachePuts = 0;
+  function fotoUsedMark(key){
+    fotoUsedQ[key] = Date.now();
+    if(!fotoUsedT) fotoUsedT = setTimeout(fotoUsedFlush, 4000);
+  }
+  function fotoUsedFlush(){
+    fotoUsedT = 0;
+    var q = fotoUsedQ; fotoUsedQ = {};
+    bpIdb().then(function(dbi){
+      if(!dbi || !dbi.objectStoreNames.contains("fu")) return;
+      try{ var st = dbi.transaction("fu", "readwrite").objectStore("fu"); Object.keys(q).forEach(function(k){ st.put(q[k], k); }); }catch(e){}
+    }).catch(function(){});
+  }
+  function fotoCacheGet(key){
+    return Promise.race([bpIdb().then(function(dbi){
+      if(!dbi) return null;
+      return new Promise(function(res){
+        try{
+          var rq = dbi.transaction("f", "readonly").objectStore("f").get(key);
+          rq.onsuccess = function(){
+            var v = rq.result;
+            if(v && v.rec && v.rec.data){ res(v.rec); fotoUsedMark(key); }
+            else res(null);
+          };
+          rq.onerror = function(){ res(null); };
+        }catch(e){ res(null); }
+      });
+    }), new Promise(function(res){ setTimeout(function(){ res(null); }, 2000); })]).catch(function(){ return null; });
+  }
+  function fotoCachePut(key, rec){
+    if(!rec || !rec.data || rec.data.length > 4e6) return;   // nur bis ca. 3 MB (Fotos, Vorschaubilder, kleine Dokumente)
+    bpIdb().then(function(dbi){
+      if(!dbi) return;
+      try{
+        dbi.transaction("f", "readwrite").objectStore("f").put({ rec: { type: rec.type || "image/jpeg", data: rec.data, name: rec.name || "", size: rec.size || 0, w: rec.w || 0, h: rec.h || 0 } }, key);
+        fotoUsedMark(key);
+        if(++fotoCachePuts % 20 === 1){ clearTimeout(fotoCleanT); fotoCleanT = setTimeout(fotoCacheClean, 6000); }   // aufräumen nur ab und zu, verzögert
+      }catch(e){}
+    }).catch(function(){});
+  }
+  function fotoCacheClean(){
+    bpIdb().then(function(dbi){
+      if(!dbi || !dbi.objectStoreNames.contains("fu")) return;
+      try{
+        var tx = dbi.transaction(["f", "fu"], "readwrite"), sf = tx.objectStore("f"), su = tx.objectStore("fu");
+        var rk = sf.getAllKeys ? sf.getAllKeys() : null;
+        if(!rk) return;
+        rk.onsuccess = function(){
+          var keys = rk.result || [];
+          if(keys.length <= FOTO_CACHE_MAX) return;
+          var used = {}, cu = su.openCursor();
+          cu.onsuccess = function(){
+            var c = cu.result;
+            if(c){ used[c.key] = c.value || 0; c.continue(); return; }
+            keys.map(function(k){ return { k: k, u: used[k] || 0 }; }).sort(function(a, b){ return b.u - a.u; })
+              .slice(FOTO_CACHE_MAX).forEach(function(x){ try{ sf.delete(x.k); su.delete(x.k); }catch(e){} });
+          };
+        };
+      }catch(e){}
+    }).catch(function(){});
+  }
+  function fotoCacheDel(key){
+    bpIdb().then(function(dbi){
+      if(!dbi) return;
+      try{ dbi.transaction("f", "readwrite").objectStore("f").delete(key); }catch(e){}
+      try{ if(dbi.objectStoreNames.contains("fu")) dbi.transaction("fu", "readwrite").objectStore("fu").delete(key); }catch(e){}
+    }).catch(function(){});
+  }
+  function bpCacheDel(id){
+    bpIdb().then(function(dbi){ if(dbi) try{ dbi.transaction("bp", "readwrite").objectStore("bp").delete(id); }catch(e){} }).catch(function(){});
+  }
   var bpUrls = {};     // fileId -> blob-URL (bereits geladen)
   var bpLoading = {};  // fileId -> true während des Ladens
   var canEmbedPdf = (navigator.pdfViewerEnabled === true) && !!(window.matchMedia && window.matchMedia("(hover:hover) and (pointer:fine)").matches);
@@ -4775,6 +4956,7 @@
   function bpRemoveStored(fid){
     if(bpUrls[fid]){ try{ URL.revokeObjectURL(bpUrls[fid]); }catch(e){} delete bpUrls[fid]; }
     delete bpLocal[fid];
+    bpCacheDel(fid);
     if(fbEnabled && db){ try{ db.ref(bpPath(fid)).remove(); }catch(e){} }
   }
   // Upload-Datum hinter dem Plannamen (seit v277), nur Anzeige: grau, TT.MM.JJ aus f.t (fehlt t: nichts)
@@ -4836,9 +5018,13 @@
     var hr = head.getBoundingClientRect(), cr = col.getBoundingClientRect(), vw = window.innerWidth;
     pop.style.position = "fixed"; pop.style.transform = "none"; pop.style.right = "auto";
     pop.style.top = Math.round(hr.bottom + 2) + "px";
+    var bpb0 = head.querySelector('.bp-btn[data-col-action="bp"]');
+    pop.style.minWidth = ""; pop.style.width = "";
+    if(bpb0){ var room = Math.round(bpb0.getBoundingClientRect().right - 12); if(pop.offsetWidth > room){ pop.style.minWidth = "0"; pop.style.width = Math.max(280, room) + "px"; } }   // v286: so schmal, dass die rechte Kante beim BP-Knopf aufhört
     var pw = pop.offsetWidth;
     // linke Kante bündig mit der Produktionsauswahl oben (seit v267), lange Titel machen es nur nach rechts breiter
-    var ddb = document.getElementById("prodDdBtn"), lx = ddb ? ddb.getBoundingClientRect().left : cr.left + cr.width / 2 - 195;
+    // v286: rechte Kante bündig mit dem BP-Knopf (vorher v267: links bündig mit der Produktionsauswahl)
+    var bpb = head.querySelector('.bp-btn[data-col-action="bp"]'), lx = bpb ? bpb.getBoundingClientRect().right - pw : cr.left + cr.width / 2 - 195;
     pop.style.left = Math.round(Math.max(12, Math.min(vw - pw - 12, lx))) + "px";
     pop.style.maxHeight = "calc(100vh - " + Math.round(hr.bottom + 20) + "px)";
   }
@@ -4898,6 +5084,7 @@
         pr.upd = Date.now();
         if(openLock && openLock.prodId === prodId) pr.chg = { k: openLock.k, t: Date.now() };
         try{ bpUrls[fid] = URL.createObjectURL(file); }catch(e){}
+        bpCachePut(fid, bpCacheVer(nu), file);   // v281: auch auf dem hochladenden Gerät gleich im Gerätespeicher
         saveProductions();
         if(old && old.id) bpRemoveStored(old.id);
         showToast(online ? (old ? "Bühnenplan ersetzt" : bpList(pr).length > 1 ? "Bühnenplan hinzugefügt" : "Bühnenplan abgelegt") : "Nur lokal abgelegt (keine Verbindung zur Datenbank)", online ? 2400 : 4500, !online);
@@ -5237,7 +5424,7 @@
         // höchstens ca. 12 Mio. Pixel pro Seite (Grenze älterer iPhones)
         var w = Math.max(200, fvStage.clientWidth - 16), pxr = Math.min(9, (window.devicePixelRatio || 1) * 3);
         var hMax = Math.max(200, fvStage.clientHeight - 16);   // Desktop (seit v239): Seite füllt die Fensterhöhe, kein Klick-Zoom
-        var chain = Promise.resolve();
+        var chain = Promise.resolve(), sharpen = [];
         for(var i = 1; i <= n; i++) (function(num){
           var cv = document.createElement("canvas"); cv.className = "fv-page";
           var pw = document.createElement("div"); pw.className = "fv-pw"; pw.appendChild(cv);
@@ -5249,11 +5436,14 @@
               var sc = (wp * pxr) / vp1.width;
               var area = vp1.width * vp1.height * sc * sc;
               if(area > 12e6) sc = sc * Math.sqrt(12e6 / area);
-              var vp = page.getViewport({ scale: sc });
+              // v281: zuerst schnell in Bildschirmschärfe zeichnen, danach (unten) für den Zoom nachschärfen
+              var sc1 = Math.min(sc, (wp * Math.min(2, window.devicePixelRatio || 1)) / vp1.width);
+              var vp = page.getViewport({ scale: sc1 });
               cv.width = Math.floor(vp.width); cv.height = Math.floor(vp.height);
               var e = { pw: pw, cv: cv, w: wp, h: Math.round(wp * vp.height / vp.width), spots: [] };
               bpPages.push(e);
               cv.style.width = (e.w * bpZ) + "px"; cv.style.height = (e.h * bpZ) + "px";
+              if(sc > sc1 * 1.05) sharpen.push({ page: page, cv: cv, sc: sc });
               return page.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise.then(function(){
                 if(!still()) return;
                 if(layer) bpPhotoSpots(e, layer, num - 1);
@@ -5263,7 +5453,24 @@
             });
           });
         })(i);
-        return chain;
+        // v281: alle Seiten sichtbar – jetzt Seite für Seite in voller Schärfe nachzeichnen (im Hintergrund, unsichtbar getauscht)
+        return chain.then(function(){
+          var c2 = Promise.resolve();
+          sharpen.forEach(function(sp){
+            c2 = c2.then(function(){
+              if(!still()) return;
+              var vp2 = sp.page.getViewport({ scale: sp.sc }), off = document.createElement("canvas");
+              off.width = Math.floor(vp2.width); off.height = Math.floor(vp2.height);
+              return sp.page.render({ canvasContext: off.getContext("2d"), viewport: vp2 }).promise.then(function(){
+                if(!still()) return;
+                sp.cv.width = off.width; sp.cv.height = off.height;
+                sp.cv.getContext("2d").drawImage(off, 0, 0);
+                off.width = off.height = 0;
+              }).catch(function(){});
+            });
+          });
+          return c2;
+        });
       });
     }).catch(function(){
       if(seq !== bpViewSeq) return;
@@ -5310,20 +5517,32 @@
     if(bpUrls[f.id]){ bpShow(f); return; }
     if(bpLoading[f.id]) return;
     bpLoading[f.id] = true; bpRefresh();
-    showToast("Bühnenplan lädt …", 60000);
-    var get = bpLocal[f.id] ? Promise.resolve(bpLocal[f.id])
-      : (fbEnabled && db) ? withTimeout(db.ref(bpPath(f.id)).once("value").then(function(snap){ return snap.val(); }), 60000)
-      : Promise.resolve(null);
+    loadPdfJs().catch(function(){});   // v281: PDF-Betrachter gleichzeitig mit dem Plan laden (Anzeige immer über pdf.js)
+    var toastT = setTimeout(function(){ showToast("Bühnenplan lädt …", 60000); }, 250);   // aus dem Gerätespeicher meist sofort da – dann kein Hinweis
+    var ver = bpCacheVer(f);
+    var fromDb = function(){
+      return bpLocal[f.id] ? Promise.resolve(bpLocal[f.id])
+        : (fbEnabled && db) ? withTimeout(db.ref(bpPath(f.id)).once("value").then(function(snap){ return snap.val(); }), 60000)
+        : Promise.resolve(null);
+    };
+    // v281: zuerst im Gerätespeicher (IndexedDB) nachsehen – gleiche ID und gleiches Upload-Datum = unveränderter Plan
+    var get = bpCacheGet(f.id, ver).then(function(blob){
+      if(blob) return { blob: blob };
+      return fromDb().then(function(rec){
+        if(rec && rec.data){ try{ var bl = b64ToBlob(rec.data, rec.type); bpCachePut(f.id, ver, bl); return { blob: bl }; }catch(e){} }
+        return rec;
+      });
+    });
     get.then(function(rec){
-      delete bpLoading[f.id];
-      if(!rec || !rec.data){ showToast("Bühnenplan nicht gefunden – evtl. entfernt", 4000, true); bpRefresh(); return; }
-      bpUrls[f.id] = URL.createObjectURL(b64ToBlob(rec.data, rec.type));
+      delete bpLoading[f.id]; clearTimeout(toastT);
+      if(!rec || !(rec.blob || rec.data)){ showToast("Bühnenplan nicht gefunden – evtl. entfernt", 4000, true); bpRefresh(); return; }
+      bpUrls[f.id] = URL.createObjectURL(rec.blob || b64ToBlob(rec.data, rec.type));
       document.getElementById("toast").classList.remove("show");
       bpRefresh();
       var now = currentProd();
       if(now && bpList(now).some(function(x){ return x.id === f.id; }) && bpViewList[bpViewIdx] && bpViewList[bpViewIdx].id === f.id) bpShow(f);
     }).catch(function(){
-      delete bpLoading[f.id];
+      delete bpLoading[f.id]; clearTimeout(toastT);
       showToast("Bühnenplan konnte nicht geladen werden (Verbindung?)", 4500, true);
       bpRefresh();
     });
@@ -5469,6 +5688,7 @@
       if(fotoThumbs[k]){ try{ URL.revokeObjectURL(fotoThumbs[k]); }catch(e){} }
       if(fotoFull[k]){ try{ URL.revokeObjectURL(fotoFull[k]); }catch(e){} }
       delete fotoThumbs[k]; delete fotoFull[k]; delete fotoLocal[k];
+      fotoCacheDel(k);
       if(fbEnabled && db){ try{ db.ref(bpPath(k)).remove(); }catch(e){} }
     });
   }
@@ -5498,9 +5718,12 @@
     var btn = isCols() && document.querySelector(sel || '.art-col[data-art="buehne"] .foto-btn');
     dlg.classList.toggle("near", !!btn);
     if(!btn){ panel.style.left = panel.style.top = ""; return; }
-    var r = btn.getBoundingClientRect(), w = panel.offsetWidth || 360, vw = window.innerWidth;
+    var r = btn.getBoundingClientRect(), vw = window.innerWidth;
+    if(dlg.id === "fotoDlg") panel.style.width = Math.max(320, Math.min(500, Math.round(r.right - 12))) + "px";   // v286: passt links neben die rechte Knopfkante
+    var w = panel.offsetWidth || 360;
     var col = btn.closest(".art-col"), cr = col ? col.getBoundingClientRect() : r;   // mittig in der Spalte des Knopfs (Bühne links, Tonregie Mitte, Technik rechts)
-    panel.style.left = Math.max(12, Math.min(vw - w - 12, cr.left + cr.width / 2 - w / 2)) + "px";
+    var lx = dlg.id === "fotoDlg" ? r.right - w : cr.left + cr.width / 2 - w / 2;   // v286: Fotos – rechte Kante bündig mit dem Foto-Knopf; DOC wie bisher mittig in der Spalte
+    panel.style.left = Math.max(12, Math.min(vw - w - 12, lx)) + "px";
     panel.style.top = Math.round(r.bottom + 8) + "px";
     panel.style.maxHeight = "calc(100vh - " + Math.round(r.bottom + 24) + "px)";
   }
@@ -5514,16 +5737,19 @@
     if(ae && ae.classList && ae.classList.contains("foto-cap") && panel.contains(ae)){ fotoDlPending = true; return; }
     var list = prodFotos(p), n = list.length, blocked = prodBlocked(), room = FOTO_MAX - n - fotoBusy;
     var fTot = fotoTotal(list);   // seit v267: Gesamtgrösse der Fotos in der Überschrift
-    var h = '<div class="foto-head"><h3>Fotos<span>' + n + ' / ' + FOTO_MAX + (n ? ' · ' + (fTot.missing ? '…' : esc(fmtSize(fTot.bytes))) : '') + '</span></h3>' +
+    var h = '<div class="foto-top"><div class="foto-head"><h3>Fotos<span>' + n + ' / ' + FOTO_MAX + (n ? ' · ' + (fTot.missing ? '…' : esc(fmtSize(fTot.bytes))) : '') + '</span></h3>' +
       (n ? '<button type="button" class="foto-dl" data-foto="download" title="Alle Fotos als ZIP herunterladen" aria-label="Alle Fotos herunterladen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10.5 12 15.5l5-5"/><path d="M5 20h14"/></svg></button>' : '') +
       '<button type="button" data-foto="close">Schliessen</button></div>';
+    if(fotoAsk === "dl") h += '<div class="cue-confirm foto-all-confirm foto-dl-ask"><span class="cue-confirm-text">Alle Fotos der Produktion als ZIP herunterladen?</span>' +
+      '<button type="button" class="prod-dd-confirm-yes" data-foto="dl-yes">Ja</button><button type="button" class="prod-dd-confirm-no" data-foto="del-no">Nein</button></div>';
     if(fotoBusy) h += '<p class="foto-busy">' + fotoBusy + (fotoBusy === 1 ? ' Foto wird' : ' Fotos werden') + ' gespeichert …</p>';
-    if(blocked) h += '<p class="foto-locked"><b>Produktion ist gesperrt.</b> Fotos nur ansehen und herunterladen – zum Hinzufügen erst das Schloss öffnen.</p>';
+    if(blocked) h += '<p class="foto-locked foto-locked-1">Fotos hinzufügen: Produktion entsperren</p>';
     else {
       if(room <= 0) h += '<p class="foto-max">Maximal ' + FOTO_MAX + ' Fotos – zum Hinzufügen erst eines löschen.</p>';
       else if(isCols()) var fDrop = '<button type="button" class="foto-drop foto-drop-unten" data-foto="pick"><b>Fotos hierher ziehen</b><br>oder klicken und auswählen (mehrere möglich)</button>';   // Desktop: Ablagefläche unten (seit v267)
       else h += '<div class="foto-add"><button type="button" class="main" data-foto="camera">' + CAM_SVG + 'Foto machen</button><button type="button" data-foto="pick">Aus Gallery</button></div>';
     }
+    h += '</div>';   // Ende .foto-top (v283: Kopf + „Foto machen / Aus Gallery“ bleiben beim Scrollen oben)
     if(!n && !fotoBusy) h += '<p class="foto-empty">Noch keine Fotos.</p>';
     h += '<ul class="foto-list">';
     list.forEach(function(f){
@@ -5537,12 +5763,7 @@
     });
     h += '</ul>';
     if(typeof fDrop === "string") h += fDrop;
-    if(n && !blocked){
-      h += fotoAsk === "*"
-        ? '<div class="cue-confirm foto-all-confirm"><span class="cue-confirm-text">Alle ' + n + (n === 1 ? ' Foto' : ' Fotos') + ' löschen?</span>' +
-          '<button type="button" class="prod-dd-confirm-yes" data-foto="all-yes">Ja</button><button type="button" class="prod-dd-confirm-no" data-foto="del-no">Nein</button></div>'
-        : '<button type="button" class="foto-del-all" data-foto="all">Alle Fotos löschen</button>';
-    }
+    // v283: „Alle Fotos löschen“ entfernt (Handler bleibt ungenutzt); „Schliessen“ oben im Kopf bleibt beim Scrollen stehen
     if(n) h += '<p class="foto-hint">' + (blocked ? (isCols() ? 'Bild anklicken = Vollbild.' : 'Bild antippen = Vollbild.') : isCols() ? 'Bild anklicken = Vollbild · Text anklicken = Beschriftung ändern.' : 'Bild antippen = Vollbild · Text antippen = Beschriftung ändern.') + '</p>';
     panel.innerHTML = h;
     dlg.hidden = false;
@@ -5563,8 +5784,24 @@
   function b64ToUrl(b64, type){ return URL.createObjectURL(b64ToBlob(b64, type || "image/jpeg")); }
   function fotoGet(key){
     if(fotoLocal[key]) return Promise.resolve(fotoLocal[key]);
-    if(!(fbEnabled && db)) return Promise.resolve(null);
-    return withTimeout(db.ref(bpPath(key)).once("value").then(function(snap){ return snap.val(); }), 60000);
+    // v282: zuerst im Gerätespeicher, sonst wie bisher aus der Datenbank (und dann merken)
+    // v285: antwortet der Gerätespeicher nicht innert 0,3 s, gleichzeitig bei Firebase anfragen – wer zuerst liefert, gewinnt
+    return new Promise(function(resolve, reject){
+      var done = false, net = null, t = 0, cachePending = true;
+      function fromNet(){
+        if(net) return net;
+        if(!(fbEnabled && db)){ net = Promise.resolve(null); return net; }
+        net = withTimeout(db.ref(bpPath(key)).once("value").then(function(snap){ return snap.val(); }), 60000).then(function(rec){
+          if(rec && rec.data) fotoCachePut(key, rec);
+          return rec;
+        });
+        return net;
+      }
+      function finish(v){ if(done) return; done = true; clearTimeout(t); resolve(v); }
+      function goNet(){ fromNet().then(function(rec){ if(rec || !cachePending) finish(rec); }, function(e){ if(cachePending) return; if(!done){ done = true; reject(e); } }); }
+      t = setTimeout(goNet, 300);
+      fotoCacheGet(key).then(function(c){ cachePending = false; if(c) finish(c); else { clearTimeout(t); goNet(); } }, function(){ cachePending = false; clearTimeout(t); goNet(); });
+    });
   }
   function fotoLoadThumb(fid){
     if(fotoThumbs[fid] || fotoLoading[fid + "_t"]) return;
@@ -5575,7 +5812,7 @@
       fotoThumbs[fid] = b64ToUrl(rec.data, rec.type);
       var b = document.querySelector('#fotoDlg .foto-thumb[data-id="' + fid + '"]');
       if(b){ b.style.backgroundImage = "url(" + fotoThumbs[fid] + ")"; b.textContent = ""; }
-      document.querySelectorAll('#fotoLinkDlg .fl-img[data-id="' + fid + '"]').forEach(function(t){ t.style.backgroundImage = "url(" + fotoThumbs[fid] + ")"; t.textContent = ""; });
+      document.querySelectorAll('#fotoLinkDlg .fl-img[data-id="' + fid + '"]').forEach(function(t){ if(t.dataset.sharpDone) return; t.style.backgroundImage = "url(" + fotoThumbs[fid] + ")"; t.textContent = ""; });
     }).catch(function(){ delete fotoLoading[fid + "_t"]; });
   }
   function fotoLoadFull(fid){
@@ -5662,6 +5899,8 @@
               ]), 90000)
             : Promise.resolve();
           if(!online){ fotoLocal[fid] = { type: "image/jpeg", data: r.full }; fotoLocal[fid + "_t"] = { type: "image/jpeg", data: r.thumb }; }
+          fotoCachePut(fid, { type: "image/jpeg", data: r.full, name: file.name || "", size: r.size, w: r.w, h: r.h });   // v282: eigenes Foto gleich merken
+          fotoCachePut(fid + "_t", { type: "image/jpeg", data: r.thumb });
           return put.then(function(){
             var pr = productions.find(function(x){ return x.id === prodId; });
             if(!pr){ fotoRemoveStored(fid); return; }
@@ -5813,7 +6052,7 @@
       });
       h += '</div>';
       if(!blocked) h += '<div class="fl-foot"><button type="button" class="fl-edit" data-fl="edit">Fotos ändern</button></div>';
-      panel.innerHTML = h; dlg.hidden = false; return;
+      panel.innerHTML = h; dlg.hidden = false; flSharpen(panel); return;
     }
     if(!list.length) h += '<p class="foto-empty">Noch keine Fotos in dieser Produktion – zuerst über den Kamera-Knopf oben Fotos hinzufügen.</p>';
     else {
@@ -5831,6 +6070,19 @@
     }
     panel.innerHTML = h;
     dlg.hidden = false;
+    flSharpen(panel);
+  }
+  // v283: Kacheln, die ins Bild kommen, nach und nach mit dem grossen Foto schärfen (Vorschaubild ist nur 320 px)
+  function flSharpen(panel){
+    var tiles = panel.querySelectorAll(".fl-img[data-id]");
+    if(!tiles.length) return;
+    var up = function(el){
+      var id = el.dataset.id; if(el.dataset.sharp) return; el.dataset.sharp = "1";
+      fotoLoadFull(id).then(function(url){ el.dataset.sharpDone = "1"; el.style.backgroundImage = "url(" + url + ")"; el.textContent = ""; }).catch(function(){});
+    };
+    if(!window.IntersectionObserver){ return; }
+    var io = new IntersectionObserver(function(es){ es.forEach(function(en){ if(en.isIntersecting){ io.unobserve(en.target); up(en.target); } }); }, { root: panel, rootMargin: "120px" });
+    tiles.forEach(function(t){ io.observe(t); });
   }
   document.getElementById("fotoLinkDlg").addEventListener("click", function(e){
     if(e.target === this){ fotoLinkClose(); return; }
@@ -5993,7 +6245,7 @@
   }
   function ivStep(d){ if(ivList.length < 2) return; ivIdx = (ivIdx + d + ivList.length) % ivList.length; ivShow(); }
   // Foto zoomen (Desktop, seit v240): − / + in Stufen, vergrössertes Foto mit der Maus verschieben
-  var IV_Z = [1, 1.5, 2, 3, 4], ivZi = 0, ivTx = 0, ivTy = 0;
+  var IV_Z = [1, 1.5, 2.4, 3, 4], ivZi = 0, ivTx = 0, ivTy = 0, IV_DBL = 2.4;   // IV_DBL: Doppeltipp-Zoom am Handy (v283, muss in IV_Z stehen)
   function ivApplyZoom(){
     var img = document.querySelector("#ivStage img"), z = IV_Z[ivZi];
     if(img){
@@ -6033,8 +6285,47 @@
       window.addEventListener("mousemove", function(e){ if(!drag) return; ivTx = drag.tx + e.clientX - drag.x; ivTy = drag.ty + e.clientY - drag.y; ivApplyZoom(); });
       window.addEventListener("mouseup", function(){ if(drag){ drag = null; st.classList.remove("iv-drag"); } });
     })();
+    // v283 Handy: Doppeltipp aufs Foto = auf 2× an die getippte Stelle, nochmal Doppeltipp = ganzes Foto;
+    // vergrössert mit einem Finger verschieben; Zwei-Finger-Zoom wie bisher
+    (function(){
+      var st = document.getElementById("ivStage"), lastT = 0, lastX = 0, lastY = 0, t0 = 0, px = 0, py = 0, moved = false, pan = null;
+      st.addEventListener("touchstart", function(e){
+        if(e.touches.length !== 1){ pan = null; moved = true; return; }
+        var t = e.touches[0]; t0 = Date.now(); px = t.clientX; py = t.clientY; moved = false;
+        pan = ivZi > 0 ? { x: t.clientX, y: t.clientY, tx: ivTx, ty: ivTy } : null;
+      }, { passive: true });
+      st.addEventListener("touchmove", function(e){
+        if(e.touches.length !== 1) { pan = null; return; }
+        var t = e.touches[0];
+        if(Math.abs(t.clientX - px) > 10 || Math.abs(t.clientY - py) > 10) moved = true;
+        if(pan && !(window.visualViewport && window.visualViewport.scale > 1.05)){
+          ivTx = pan.tx + t.clientX - pan.x; ivTy = pan.ty + t.clientY - pan.y;
+          var img = st.querySelector("img"); if(img) img.style.transition = "none";
+          ivApplyZoom();
+        }
+      }, { passive: true });
+      st.addEventListener("touchend", function(e){
+        var img = st.querySelector("img"); if(img) img.style.transition = "";
+        pan = null;
+        if(moved || e.touches.length || Date.now() - t0 > 350 || e.target.closest(".iv-nav")) return;
+        if(window.visualViewport && window.visualViewport.scale > 1.05) return;   // Seite ist per Zwei-Finger-Zoom vergrössert
+        var now = Date.now(), t = e.changedTouches[0];
+        if(now - lastT < 320 && Math.abs(t.clientX - lastX) < 40 && Math.abs(t.clientY - lastY) < 40){
+          lastT = 0;
+          if(!img) return;
+          if(ivZi > 0){ ivZi = 0; ivTx = ivTy = 0; }
+          else {
+            var z = IV_DBL, r = st.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+            ivZi = IV_Z.indexOf(z); ivTx = (cx - t.clientX) * (z - 1); ivTy = (cy - t.clientY) * (z - 1);
+          }
+          ivApplyZoom();
+          if(e.cancelable) e.preventDefault();
+        } else { lastT = now; lastX = t.clientX; lastY = t.clientY; }
+      }, { passive: false });
+    })();
     iv.addEventListener("touchstart", function(e){ multi = e.touches.length > 1; if(!multi){ sx = e.touches[0].clientX; sy = e.touches[0].clientY; } }, { passive: true });
     iv.addEventListener("touchend", function(e){
+      if(ivZi > 0){ sx = null; return; }   // vergrössert: Wischen verschiebt das Foto, blättert nicht
       if(multi || sx == null || (window.visualViewport && window.visualViewport.scale > 1.05)){ sx = null; return; }
       var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; sx = null;
       if(Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) ivStep(dx < 0 ? 1 : -1);
@@ -6061,7 +6352,8 @@
       if(a === "close") closeFotoDlg();
       else if(a === "camera") fotoPick(true);
       else if(a === "pick") fotoPick(false);
-      else if(a === "download") fotoDownloadAll();
+      else if(a === "download"){ fotoAsk = fotoAsk === "dl" ? null : "dl"; renderFotoDlg(); }   // v283: erst nachfragen
+      else if(a === "dl-yes"){ fotoAsk = null; renderFotoDlg(); fotoDownloadAll(); }
       else if(a === "view") fotoView(id);
       else if(a === "del"){ fotoAsk = fotoAsk === id ? null : id; renderFotoDlg(); }
       else if(a === "del-no"){ fotoAsk = null; renderFotoDlg(); }
