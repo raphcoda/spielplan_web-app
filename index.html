@@ -5674,8 +5674,8 @@ filterAktuell();
       <p style="margin-top:10px">Einträge und Anhänge von Notizen, Logbuch und Ton-Doku liegen verschlüsselt bei Firebase/Google (Server Belgien), nur temporär und jederzeit löschbar – nicht im Code auf GitHub. Die Kontakt-Datenbank liegt passwortgeschützt auf Google Drive und wird nach Passworteingabe lokal auf dem Gerät gespeichert. Bei Passwortänderung oder Geräte-/Browserwechsel braucht es eine neue Freigabe. Alle Übertragungen sind TLS-verschlüsselt.</p>
       <p style="margin-top:22px;margin-bottom:2px"><strong style="color:#7fcfcf;font-weight:500;letter-spacing:0.04em">Quellen</strong></p>
       <p style="margin-top:4px">Die Daten basieren auf den Spielplanunterlagen der Technischen Direktion, des KBB und der Website des Opernhauses. Kurzfristige Änderungen sind evtl. noch nicht berücksichtigt, werden aber kontinuierlich aktualisiert. Diese WebApp ist als Hilfsmittel für den Produktionsalltag gedacht. Für die Richtigkeit, Vollständigkeit und Aktualität der Inhalte wird keine Gewähr übernommen.</p>
-      <p style="margin-top:20px">Feedback &amp; Support: <a href="mailto:Raphael.Paciorek@opernhaus.ch?subject=SPiELPLAN_iNFO_OHZ v_ton_sp_gh_a_201226_1245" style="color:inherit;text-decoration:underline">Raphael.Paciorek@opernhaus.ch</a></p>
-      <p style="color:#888;margin-top:8px">v_ton_sp_gh_a_201226_1245</p>
+      <p style="margin-top:20px">Feedback &amp; Support: <a href="mailto:Raphael.Paciorek@opernhaus.ch?subject=SPiELPLAN_iNFO_OHZ v_ton_sp_gh_a_221226_1225" style="color:inherit;text-decoration:underline">Raphael.Paciorek@opernhaus.ch</a></p>
+      <p style="color:#888;margin-top:8px">v_ton_sp_gh_a_221226_1225</p>
       <p class="pb-stand-rm" style="color:#888;margin-top:2px">PB aktual. 03.12.2026 (KW50-51)</p>
       </div>
   </div>
@@ -5950,5 +5950,98 @@ filterAktuell();
   if (document.readyState !== "loading") start(); else document.addEventListener("DOMContentLoaded", start);
 })();
 </script>
+<!-- ===== WEIHNACHTEN START (nur 24.–26.12.; ganzer Block nach dem 26.12. entfernen und separat aufbewahren) ===== -->
+<script>
+(function () {
+  function aktiv() {
+    if (/[?&#]weihnachten\b/.test(location.search + location.hash)) return true;   // Test-Vorschau: ...index.html?weihnachten
+    var d = new Date(); return d.getMonth() === 11 && d.getDate() >= 24 && d.getDate() <= 26;
+  }
+  if (!aktiv()) return;
+  var MOB = window.matchMedia('(max-width: 999px)');
+  function reh(x, rot) {
+    return "<g transform='translate(" + x + ",0)'><g class='wn-hop' style='animation-delay:" + (rot ? "-.3s" : "0s") + "'>"
+      + "<g fill='#b08a5a'><ellipse cx='7' cy='8.2' rx='5.6' ry='2.4'/><path d='M11.4 7.4 L13.6 4.2 L14.8 4.8 L12.8 8 Z'/>"
+      + "<ellipse cx='15.2' cy='4' rx='1.9' ry='1.2'/><rect x='2.6' y='9.6' width='0.9' height='3.6'/><rect x='4.6' y='9.8' width='0.9' height='3.4'/>"
+      + "<rect x='9.2' y='9.8' width='0.9' height='3.4'/><rect x='11.0' y='9.6' width='0.9' height='3.6'/><path d='M1.6 7.4 L0.6 6.6 L1.4 8.2 Z'/></g>"
+      + "<path d='M14.6 3 L14 0.8 M14.3 1.8 L13 1 M15.6 3 L16.4 0.6 M16 1.6 L17.4 1' stroke='#8a6a3a' stroke-width='0.6' fill='none' stroke-linecap='round'/>"
+      + (rot ? "<circle cx='17.1' cy='4.1' r='0.8' fill='#ff4a3a'/>" : "<circle cx='17' cy='4.1' r='0.5' fill='#3a2a1a'/>")
+      + "</g></g>";
+  }
+  var GESPANN = "<svg viewBox='0 0 104 16' width='100%' style='display:block'>"
+    + "<g fill='#e8c060'><circle cx='2' cy='10' r='0.7' opacity='.3'/><circle cx='6' cy='8.5' r='0.9' opacity='.45'/><circle cx='10' cy='10.5' r='0.8' opacity='.6'/><circle cx='14' cy='9' r='1' opacity='.8'/></g>"
+    + "<path d='M18 6.5 h11 q4 0 4 4.5 v0.5 h-15 z' fill='#c0392b'/>"
+    + "<path d='M17 14 h18 q3 0 4 -2.5' stroke='#e8c060' stroke-width='1.1' fill='none' stroke-linecap='round'/>"
+    + "<path d='M21 11.5 v2.5 M30 11.5 v2.5' stroke='#e8c060' stroke-width='0.9'/>"
+    + "<circle cx='22.5' cy='5' r='2.3' fill='#e8e8e8'/><path d='M20.4 4.6 q2.1 -3.6 4.2 0 z' fill='#c0392b'/>"
+    + "<path d='M33 8.4 L44 8 L64 8 L66 7.6' stroke='#8a6a3a' stroke-width='0.55' fill='none'/>"
+    + reh(42, false) + reh(62, true) + "</svg>";
+  var FLOCKE = "<svg viewBox='-10 -10 20 20' width='100%' height='100%' style='display:block'><g stroke='#fff' stroke-width='1.4' stroke-linecap='round' fill='none'>"
+    + [0, 60, 120].map(function (w) { return "<g transform='rotate(" + w + ")'><path d='M0 -9V9'/><path d='M-2.5 -7L0 -5L2.5 -7M-2.5 7L0 5L2.5 7' stroke-width='1'/></g>"; }).join("")
+    + "</g></svg>";
+  function schnee(n, gMin, gVar, dauern) {
+    var s = "", r = 7, rnd = function () { r = (r * 9301 + 49297) % 233280; return r / 233280; };
+    for (var i = 0; i < n; i++) {
+      var g = gMin + rnd() * gVar, du = dauern[Math.floor(rnd() * dauern.length)];
+      s += "<span class='wn-fl' style='left:" + (rnd() * 100).toFixed(2) + "%;width:" + g.toFixed(1) + "px;height:" + g.toFixed(1)
+        + "px;opacity:" + (0.4 + rnd() * 0.55).toFixed(2) + ";animation-duration:" + du.toFixed(2) + "s;animation-delay:" + (-rnd() * du).toFixed(2) + "s'>" + FLOCKE + "</span>";
+    }
+    return s;
+  }
+  var css = document.createElement('style'); css.id = 'wn-css';
+  css.textContent =
+      ".wn-hop{animation:wn-hop .6s ease-in-out infinite alternate}@keyframes wn-hop{from{transform:translateY(0)}to{transform:translateY(-0.8px)}}"
+    + ".wn-fl{position:absolute;top:0;animation:wn-fall linear infinite;will-change:transform}"
+    /* Handy: statt TON & BILD, Gespann faehrt endlos von links nach rechts */
+    + "@media (max-width:999px){#mob-slogan,#tb-mob{visibility:hidden!important}}"
+    + "#wn-mob{position:absolute;left:0;right:0;top:-15px;height:24px;overflow:hidden;pointer-events:none;z-index:1}"
+    + "#wn-mob .wn-sl{position:absolute;top:3px;left:-110px;width:104px;animation:wn-fahrt 12s linear infinite;will-change:left}"
+    + "@keyframes wn-fahrt{from{left:-110px}to{left:100%}}"
+    + "#wn-mob .wn-fl{animation-name:wn-fall-m}@keyframes wn-fall-m{from{transform:translateY(-6px)}to{transform:translateY(28px)}}"
+    /* Desktop: Gespann pendelt zwischen TAGESPLAN und Trefferzahl, wendet an den Enden */
+    + "#wn-desk{position:absolute;top:0;overflow:hidden;pointer-events:none;z-index:5}"
+    + "#wn-desk .wn-sl{position:absolute;bottom:3px;left:0;width:151px;animation:wn-pendel 40s linear infinite;will-change:left}"
+    + "@keyframes wn-pendel{0%{left:0;transform:scaleX(1)}49.99%{left:calc(100% - 151px);transform:scaleX(1)}50%{left:calc(100% - 151px);transform:scaleX(-1)}100%{left:0;transform:scaleX(-1)}}";
+  document.head.appendChild(css);
+  var mob = null, desk = null, deskCss = null;
+  function aufbau() {
+    if (MOB.matches) {
+      if (desk) { desk.remove(); desk = null; }
+      if (!mob) {
+        var z = document.getElementById('kopf-zeile2'); if (!z) return;
+        mob = document.createElement('div'); mob.id = 'wn-mob'; mob.setAttribute('aria-hidden', 'true');
+        mob.innerHTML = schnee(60, 2.5, 2, [1.8, 2.2, 2.6, 3.0]) + "<div class='wn-sl'>" + GESPANN + "</div>";
+        z.appendChild(mob);
+      }
+    } else {
+      if (mob) { mob.remove(); mob = null; }
+      var h = document.getElementById('header'), tp = document.querySelectorAll('#kopf-plan-wrap .kopf-plan'), ct = document.getElementById('count');
+      if (!h || !tp.length || !ct) return;
+      if (getComputedStyle(h).position === 'static') h.style.position = 'relative';
+      var hr = h.getBoundingClientRect(), a = tp[tp.length - 1].getBoundingClientRect(), b = ct.getBoundingClientRect();
+      var L = a.right + 20 - hr.left, W = b.left - 20 - a.right - 20, H = a.bottom - hr.top + 2;
+      if (W < 60) { if (desk) desk.style.display = 'none'; return; }
+      if (!desk) {
+        desk = document.createElement('div'); desk.id = 'wn-desk'; desk.setAttribute('aria-hidden', 'true');
+        desk.innerHTML = schnee(150, 2.5, 2.5, [10 / 3, 10 / 4]) + "<div class='wn-sl'>" + GESPANN + "</div>";
+        h.appendChild(desk);
+        deskCss = document.createElement('style'); document.head.appendChild(deskCss);
+      }
+      desk.style.display = ''; desk.style.left = L + 'px'; desk.style.width = W + 'px'; desk.style.height = H + 'px';
+      desk.querySelector('.wn-sl').style.display = W < 180 ? 'none' : '';
+      var t = "@keyframes wn-fall{from{transform:translateY(-8px)}to{transform:translateY(" + (H + 4) + "px)}}";
+      if (deskCss.textContent !== t) deskCss.textContent = t;
+    }
+  }
+  function weg() {
+    [mob, desk, deskCss, css].forEach(function (e) { if (e) e.remove(); });
+    clearInterval(uhr); window.removeEventListener('resize', aufbau);
+  }
+  function start() { aufbau(); window.addEventListener('resize', aufbau); }
+  var uhr = setInterval(function () { if (!aktiv()) weg(); else if (!MOB.matches) aufbau(); }, 30000);
+  if (document.readyState === 'complete') start(); else window.addEventListener('load', start);
+})();
+</script>
+<!-- ===== WEIHNACHTEN ENDE ===== -->
 </body>
 </html>
