@@ -5674,8 +5674,8 @@ filterAktuell();
       <p style="margin-top:10px">Einträge und Anhänge von Notizen, Logbuch und Ton-Doku liegen verschlüsselt bei Firebase/Google (Server Belgien), nur temporär und jederzeit löschbar – nicht im Code auf GitHub. Die Kontakt-Datenbank liegt passwortgeschützt auf Google Drive und wird nach Passworteingabe lokal auf dem Gerät gespeichert. Bei Passwortänderung oder Geräte-/Browserwechsel braucht es eine neue Freigabe. Alle Übertragungen sind TLS-verschlüsselt.</p>
       <p style="margin-top:22px;margin-bottom:2px"><strong style="color:#7fcfcf;font-weight:500;letter-spacing:0.04em">Quellen</strong></p>
       <p style="margin-top:4px">Die Daten basieren auf den Spielplanunterlagen der Technischen Direktion, des KBB und der Website des Opernhauses. Kurzfristige Änderungen sind evtl. noch nicht berücksichtigt, werden aber kontinuierlich aktualisiert. Diese WebApp ist als Hilfsmittel für den Produktionsalltag gedacht. Für die Richtigkeit, Vollständigkeit und Aktualität der Inhalte wird keine Gewähr übernommen.</p>
-      <p style="margin-top:20px">Feedback &amp; Support: <a href="mailto:Raphael.Paciorek@opernhaus.ch?subject=SPiELPLAN_iNFO_OHZ v_ton_sp_gh_a_221226_1225" style="color:inherit;text-decoration:underline">Raphael.Paciorek@opernhaus.ch</a></p>
-      <p style="color:#888;margin-top:8px">v_ton_sp_gh_a_221226_1225</p>
+      <p style="margin-top:20px">Feedback &amp; Support: <a href="mailto:Raphael.Paciorek@opernhaus.ch?subject=SPiELPLAN_iNFO_OHZ v_ton_sp_gh_a_010127_1040" style="color:inherit;text-decoration:underline">Raphael.Paciorek@opernhaus.ch</a></p>
+      <p style="color:#888;margin-top:8px">v_ton_sp_gh_a_010127_1040</p>
       <p class="pb-stand-rm" style="color:#888;margin-top:2px">PB aktual. 03.12.2026 (KW50-51)</p>
       </div>
   </div>
@@ -5950,67 +5950,64 @@ filterAktuell();
   if (document.readyState !== "loading") start(); else document.addEventListener("DOMContentLoaded", start);
 })();
 </script>
-<!-- ===== WEIHNACHTEN START (nur 24.–26.12.; ganzer Block nach dem 26.12. entfernen und separat aufbewahren) ===== -->
+<!-- ===== NEUJAHR START (nur 1.1.; ganzer Block danach entfernen und separat aufbewahren) ===== -->
 <script>
 (function () {
   function aktiv() {
-    if (/[?&#]weihnachten\b/.test(location.search + location.hash)) return true;   // Test-Vorschau: ...index.html?weihnachten
-    var d = new Date(); return d.getMonth() === 11 && d.getDate() >= 24 && d.getDate() <= 26;
+    if (/[?&#]neujahr\b/.test(location.search + location.hash)) return true;   // Test-Vorschau: ...index.html?neujahr
+    var d = new Date(); return d.getMonth() === 0 && d.getDate() === 1;
   }
   if (!aktiv()) return;
   var MOB = window.matchMedia('(max-width: 999px)');
-  function reh(x, rot) {
-    return "<g transform='translate(" + x + ",0)'><g class='wn-hop' style='animation-delay:" + (rot ? "-.3s" : "0s") + "'>"
-      + "<g fill='#b08a5a'><ellipse cx='7' cy='8.2' rx='5.6' ry='2.4'/><path d='M11.4 7.4 L13.6 4.2 L14.8 4.8 L12.8 8 Z'/>"
-      + "<ellipse cx='15.2' cy='4' rx='1.9' ry='1.2'/><rect x='2.6' y='9.6' width='0.9' height='3.6'/><rect x='4.6' y='9.8' width='0.9' height='3.4'/>"
-      + "<rect x='9.2' y='9.8' width='0.9' height='3.4'/><rect x='11.0' y='9.6' width='0.9' height='3.6'/><path d='M1.6 7.4 L0.6 6.6 L1.4 8.2 Z'/></g>"
-      + "<path d='M14.6 3 L14 0.8 M14.3 1.8 L13 1 M15.6 3 L16.4 0.6 M16 1.6 L17.4 1' stroke='#8a6a3a' stroke-width='0.6' fill='none' stroke-linecap='round'/>"
-      + (rot ? "<circle cx='17.1' cy='4.1' r='0.8' fill='#ff4a3a'/>" : "<circle cx='17' cy='4.1' r='0.5' fill='#3a2a1a'/>")
-      + "</g></g>";
-  }
-  var GESPANN = "<svg viewBox='0 0 104 16' width='100%' style='display:block'>"
-    + "<g fill='#e8c060'><circle cx='2' cy='10' r='0.7' opacity='.3'/><circle cx='6' cy='8.5' r='0.9' opacity='.45'/><circle cx='10' cy='10.5' r='0.8' opacity='.6'/><circle cx='14' cy='9' r='1' opacity='.8'/></g>"
-    + "<path d='M18 6.5 h11 q4 0 4 4.5 v0.5 h-15 z' fill='#c0392b'/>"
-    + "<path d='M17 14 h18 q3 0 4 -2.5' stroke='#e8c060' stroke-width='1.1' fill='none' stroke-linecap='round'/>"
-    + "<path d='M21 11.5 v2.5 M30 11.5 v2.5' stroke='#e8c060' stroke-width='0.9'/>"
-    + "<circle cx='22.5' cy='5' r='2.3' fill='#e8e8e8'/><path d='M20.4 4.6 q2.1 -3.6 4.2 0 z' fill='#c0392b'/>"
-    + "<path d='M33 8.4 L44 8 L64 8 L66 7.6' stroke='#8a6a3a' stroke-width='0.55' fill='none'/>"
-    + reh(42, false) + reh(62, true) + "</svg>";
-  var FLOCKE = "<svg viewBox='-10 -10 20 20' width='100%' height='100%' style='display:block'><g stroke='#fff' stroke-width='1.4' stroke-linecap='round' fill='none'>"
-    + [0, 60, 120].map(function (w) { return "<g transform='rotate(" + w + ")'><path d='M0 -9V9'/><path d='M-2.5 -7L0 -5L2.5 -7M-2.5 7L0 5L2.5 7' stroke-width='1'/></g>"; }).join("")
-    + "</g></svg>";
-  function schnee(n, gMin, gVar, dauern) {
-    var s = "", r = 7, rnd = function () { r = (r * 9301 + 49297) % 233280; return r / 233280; };
+  var STERN = "<svg viewBox='-10 -10 20 20' width='100%' height='100%' style='display:block'><path d='M0 -10 C1 -2 2 -1 10 0 C2 1 1 2 0 10 C-1 2 -2 1 -10 0 C-2 -1 -1 -2 0 -10Z' fill='#fff3c4'/></svg>";
+  var FARBEN = ['#ffd45a', '#63f0f0', '#ff7ab8', '#ffffff', '#b48cff'];
+  var r = 5; function rnd() { r = (r * 9301 + 49297) % 233280; return r / 233280; }
+  function sterne(n, gMin, gVar) {
+    var s = "";
     for (var i = 0; i < n; i++) {
-      var g = gMin + rnd() * gVar, du = dauern[Math.floor(rnd() * dauern.length)];
-      s += "<span class='wn-fl' style='left:" + (rnd() * 100).toFixed(2) + "%;width:" + g.toFixed(1) + "px;height:" + g.toFixed(1)
-        + "px;opacity:" + (0.4 + rnd() * 0.55).toFixed(2) + ";animation-duration:" + du.toFixed(2) + "s;animation-delay:" + (-rnd() * du).toFixed(2) + "s'>" + FLOCKE + "</span>";
+      var g = gMin + rnd() * gVar, du = 1.2 + rnd() * 1.6;
+      s += "<span class='nj-st' style='left:" + (rnd() * 100).toFixed(1) + "%;top:" + (rnd() * 100).toFixed(1) + "%;width:" + g.toFixed(1) + "px;height:" + g.toFixed(1)
+        + "px;animation-duration:" + du.toFixed(2) + "s;animation-delay:" + (-rnd() * du).toFixed(2) + "s'>" + STERN + "</span>";
     }
     return s;
   }
-  var css = document.createElement('style'); css.id = 'wn-css';
+  function feuerwerk(n, radius) {
+    var s = "";
+    for (var i = 0; i < n; i++) {
+      var f = FARBEN[i % FARBEN.length], du = 2.4 + rnd() * 1.2, de = -(i * du / n + rnd() * 0.3);
+      s += "<span class='nj-fw' style='left:" + (5 + rnd() * 90).toFixed(1) + "%;top:" + (15 + rnd() * 55).toFixed(1) + "%'>";
+      for (var k = 0; k < 12; k++) s += "<i style='transform:rotate(" + (k * 30) + "deg);'><b style='background:" + f + ";box-shadow:0 0 3px " + f + ";animation-duration:" + du.toFixed(2) + "s;animation-delay:" + de.toFixed(2) + "s;--nj-r:" + radius + "px'></b></i>";
+      s += "</span>";
+    }
+    return s;
+  }
+  var css = document.createElement('style'); css.id = 'nj-css';
   css.textContent =
-      ".wn-hop{animation:wn-hop .6s ease-in-out infinite alternate}@keyframes wn-hop{from{transform:translateY(0)}to{transform:translateY(-0.8px)}}"
-    + ".wn-fl{position:absolute;top:0;animation:wn-fall linear infinite;will-change:transform}"
-    /* Handy: statt TON & BILD, Gespann faehrt endlos von links nach rechts */
+      "@font-face{font-family:'NJ Audiowide';src:url(data:font/woff2;base64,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) format('woff2');font-display:block}"
+    + ".nj-txt{position:absolute;top:50%;white-space:nowrap;font-family:'NJ Audiowide',sans-serif;line-height:1;text-transform:uppercase;letter-spacing:.1em}"
+    + ".nj-txt span{display:inline-block;background:linear-gradient(90deg,#ffd45a,#ff7ab8 50%,#63f0f0);-webkit-background-clip:text;background-clip:text;color:transparent;"
+    + "animation:nj-puls 2.4s ease-in-out infinite;will-change:opacity,transform}"
+    + "@keyframes nj-puls{0%,100%{opacity:.62;transform:scale(.97);filter:drop-shadow(0 0 0 rgba(255,160,200,0))}50%{opacity:1;transform:scale(1.03);filter:drop-shadow(0 0 5px rgba(255,170,210,.55))}}"
+    + "@keyframes nj-lauf{from{left:0;transform:translate(-100%,-50%)}to{left:100%;transform:translate(0,-50%)}}"
+    + ".nj-st{position:absolute;transform:translate(-50%,-50%) scale(0);animation:nj-blink ease-in-out infinite;filter:drop-shadow(0 0 2px #ffe9a0)}"
+    + "@keyframes nj-blink{0%,100%{transform:translate(-50%,-50%) scale(0) rotate(0);opacity:0}45%{transform:translate(-50%,-50%) scale(1) rotate(45deg);opacity:1}70%{transform:translate(-50%,-50%) scale(.2) rotate(70deg);opacity:.3}}"
+    + ".nj-fw{position:absolute;width:0;height:0}.nj-fw i{position:absolute;left:0;top:0;width:0;height:0}"
+    + ".nj-fw b{position:absolute;left:0;top:-1px;width:2px;height:2px;border-radius:50%;opacity:0;animation:nj-knall ease-out infinite}"
+    + "@keyframes nj-knall{0%{transform:translateX(0);opacity:0}4%{opacity:1}35%{transform:translateX(var(--nj-r));opacity:.9}55%{transform:translateX(calc(var(--nj-r) * 1.15)) translateY(2px);opacity:0}100%{opacity:0}}"
     + "@media (max-width:999px){#mob-slogan,#tb-mob{visibility:hidden!important}}"
-    + "#wn-mob{position:absolute;left:0;right:0;top:-15px;height:24px;overflow:hidden;pointer-events:none;z-index:1}"
-    + "#wn-mob .wn-sl{position:absolute;top:3px;left:-110px;width:104px;animation:wn-fahrt 12s linear infinite;will-change:left}"
-    + "@keyframes wn-fahrt{from{left:-110px}to{left:100%}}"
-    + "#wn-mob .wn-fl{animation-name:wn-fall-m}@keyframes wn-fall-m{from{transform:translateY(-6px)}to{transform:translateY(28px)}}"
-    /* Desktop: Gespann pendelt zwischen TAGESPLAN und Trefferzahl, wendet an den Enden */
-    + "#wn-desk{position:absolute;top:0;overflow:hidden;pointer-events:none;z-index:5}"
-    + "#wn-desk .wn-sl{position:absolute;bottom:3px;left:0;width:151px;animation:wn-pendel 40s linear infinite;will-change:left}"
-    + "@keyframes wn-pendel{0%{left:0;transform:scaleX(1)}49.99%{left:calc(100% - 151px);transform:scaleX(1)}50%{left:calc(100% - 151px);transform:scaleX(-1)}100%{left:0;transform:scaleX(-1)}}";
+    + "#nj-mob{position:absolute;left:0;right:0;top:-16px;height:26px;overflow:hidden;pointer-events:none;z-index:1}"
+    + "#nj-mob .nj-txt{font-size:13px;left:0;transform:translate(-100%,-50%);animation:nj-lauf 9s linear infinite;will-change:left}"
+    + "#nj-desk{position:absolute;top:0;overflow:hidden;pointer-events:none;z-index:5}"
+    + "#nj-desk .nj-txt{font-size:20px;top:auto;bottom:4px;left:50%;transform:translateX(-50%)}";
   document.head.appendChild(css);
-  var mob = null, desk = null, deskCss = null;
+  var mob = null, desk = null;
   function aufbau() {
     if (MOB.matches) {
       if (desk) { desk.remove(); desk = null; }
       if (!mob) {
         var z = document.getElementById('kopf-zeile2'); if (!z) return;
-        mob = document.createElement('div'); mob.id = 'wn-mob'; mob.setAttribute('aria-hidden', 'true');
-        mob.innerHTML = schnee(60, 2.5, 2, [1.8, 2.2, 2.6, 3.0]) + "<div class='wn-sl'>" + GESPANN + "</div>";
+        mob = document.createElement('div'); mob.id = 'nj-mob'; mob.setAttribute('aria-hidden', 'true');
+        mob.innerHTML = feuerwerk(4, 9) + sterne(16, 4, 4) + "<span class='nj-txt'><span>Frohes neues Jahr</span></span>";
         z.appendChild(mob);
       }
     } else {
@@ -6022,26 +6019,20 @@ filterAktuell();
       var L = a.right + 20 - hr.left, W = b.left - 20 - a.right - 20, H = a.bottom - hr.top + 2;
       if (W < 60) { if (desk) desk.style.display = 'none'; return; }
       if (!desk) {
-        desk = document.createElement('div'); desk.id = 'wn-desk'; desk.setAttribute('aria-hidden', 'true');
-        desk.innerHTML = schnee(150, 2.5, 2.5, [10 / 3, 10 / 4]) + "<div class='wn-sl'>" + GESPANN + "</div>";
+        desk = document.createElement('div'); desk.id = 'nj-desk'; desk.setAttribute('aria-hidden', 'true');
+        desk.innerHTML = feuerwerk(9, 22) + sterne(40, 5, 6) + "<span class='nj-txt'><span>Frohes neues Jahr</span></span>";
         h.appendChild(desk);
-        deskCss = document.createElement('style'); document.head.appendChild(deskCss);
       }
       desk.style.display = ''; desk.style.left = L + 'px'; desk.style.width = W + 'px'; desk.style.height = H + 'px';
-      desk.querySelector('.wn-sl').style.display = W < 180 ? 'none' : '';
-      var t = "@keyframes wn-fall{from{transform:translateY(-8px)}to{transform:translateY(" + (H + 4) + "px)}}";
-      if (deskCss.textContent !== t) deskCss.textContent = t;
+      desk.querySelector('.nj-txt').style.display = W < 260 ? 'none' : '';
     }
   }
-  function weg() {
-    [mob, desk, deskCss, css].forEach(function (e) { if (e) e.remove(); });
-    clearInterval(uhr); window.removeEventListener('resize', aufbau);
-  }
+  function weg() { [mob, desk, css].forEach(function (e) { if (e) e.remove(); }); clearInterval(uhr); window.removeEventListener('resize', aufbau); }
   function start() { aufbau(); window.addEventListener('resize', aufbau); }
   var uhr = setInterval(function () { if (!aktiv()) weg(); else if (!MOB.matches) aufbau(); }, 30000);
   if (document.readyState === 'complete') start(); else window.addEventListener('load', start);
 })();
 </script>
-<!-- ===== WEIHNACHTEN ENDE ===== -->
+<!-- ===== NEUJAHR ENDE ===== -->
 </body>
 </html>
