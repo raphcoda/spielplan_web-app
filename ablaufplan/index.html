@@ -1586,6 +1586,20 @@
   .file-view .fv-bar #fvName{ color:var(--ka); font-weight:700; font-size:18px; }
   .file-view .fv-bar #fvName span{ overflow:visible; }   /* so gross wie die Schrift auf „Schliessen“ */
   .file-view.desk.canprint .fv-bar .fv-zb:disabled{ opacity:.35; cursor:default; }
+  /* v287: Bühnenplan löschen im Vollbild (nur Desktop, nur Bühnenpläne) – ganz rechts, dezent; Rückfrage darüber */
+  .fv-del-wrap{ display:none; }
+  .fv-del-ask > span{ overflow:visible; }
+  .file-view.desk.canprint.isbp .fv-bar{ position:relative; z-index:5; }
+  .file-view.desk.canprint.isbp .fv-del-wrap{ display:block; position:absolute; right:24px; top:50%; transform:translateY(-50%); z-index:10; overflow:visible; }
+  #fvDel{ display:flex; align-items:center; justify-content:center; width:40px; height:40px; padding:0; border:none; border-radius:10px; background:transparent; color:var(--text-dim); opacity:.7; cursor:pointer; }
+  #fvDel .fv-i{ display:block; width:22px; height:22px; }
+  #fvDel:hover, #fvDel.on{ opacity:1; color:var(--warn); background:rgba(255,255,255,.05); }
+  .fv-del-ask{ position:absolute; right:0; bottom:calc(100% + 14px); display:flex; align-items:center; gap:10px; white-space:nowrap; padding:10px 12px 10px 16px;
+    border-radius:12px; background:var(--surface); border:1px solid var(--warn); box-shadow:0 8px 28px rgba(0,0,0,.55); font-size:15px; color:var(--text);  overflow:visible; }
+  .fv-del-ask[hidden]{ display:none; }
+  #fileView .fv-del-ask button{ font:inherit; font-size:15px; font-weight:700; width:auto; height:auto; min-width:0; padding:7px 18px; border-radius:9px; cursor:pointer; box-shadow:none; }
+  #fileView .fv-del-ask .fv-del-yes{ background:var(--warn); color:#111; border:1px solid var(--warn); }
+  #fileView .fv-del-ask .fv-del-no{ background:transparent; color:var(--text); border:1px solid var(--field-line); }
   .fv-stage.pdf.desk.zoomed{ cursor:grab; } .fv-stage.pdf.desk.zoomed.fv-drag{ cursor:grabbing; }
   .file-view.desk .fv-bar #fvSave, .file-view.desk.canprint .fv-bar #fvPrint, .file-view.desk.canprint .fv-bar .fv-zb{ display:flex; align-items:center; justify-content:center; width:48px; height:48px; padding:0;
     border-radius:12px; background:#1f3533; color:var(--ka); }
@@ -2448,7 +2462,7 @@
     <li>Lädt die Produktion als ZIP herunter: DOKU (Bühne, Tonregie, Setup) als PDF, Bühnenpläne, Fotos und im Ordner „Dokumente“ alle Dateien aus DOC bei Tonregie und Setup – entpackt ein Ordner „Dokumentation_Produktion_Datum“.</li>
     <li><b>Desktop:</b> Download-Knopf oben rechts. <b>Handy:</b> Menü ☰ → „Download Doku“.</li>
   </ul>
-  <p class="info-ver"><span id="infoVer">v_ton_ap_gh_a_211226_1014</span><span class="info-brand">TON UND BILD · OPERNHAUS ZÜRICH</span></p>
+  <p class="info-ver"><span id="infoVer">v_ton_ap_gh_a_301226_1214</span><span class="info-brand">TON UND BILD · OPERNHAUS ZÜRICH</span></p>
 </div></div>
 <div id="printAsk" hidden><div class="info-panel print-ask" role="dialog" aria-modal="true" aria-labelledby="printAskTitle">
   <h3 id="printAskTitle">Drucken</h3>
@@ -2456,7 +2470,7 @@
   <button type="button" class="pa-btn" id="paArt">Bühne</button>
   <button type="button" class="pa-btn" id="paAll">Alles</button>
 </div></div>
-<div class="file-view" id="fileView" hidden><button type="button" class="fv-whole" id="fvWhole" hidden>Ganzer Plan</button><div class="fv-stage" id="fvStage"></div><div class="fv-bar"><span id="fvName"></span><span class="fv-nav" id="fvNav" hidden><button type="button" id="fvPrev" aria-label="Vorheriger Plan">‹</button><b id="fvPos"></b><button type="button" id="fvNext" aria-label="Nächster Plan">›</button></span><span class="fv-acts"><a id="fvSave" href="#" title="Herunterladen" aria-label="Herunterladen"><span class="fv-t">Speichern</span><svg class="fv-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v12"/><path d="M6.5 10.5 12 16l5.5-5.5"/><path d="M5 20.5h14"/></svg></a><button type="button" id="fvPrint" title="Drucken" aria-label="Drucken"><svg class="fv-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 8.5V4h9v4.5"/><path d="M7.5 17H5a1.5 1.5 0 0 1-1.5-1.5v-5.5A1.5 1.5 0 0 1 5 8.5h14a1.5 1.5 0 0 1 1.5 1.5v5.5A1.5 1.5 0 0 1 19 17h-2.5"/><path d="M7.5 14h9v6h-9z"/></svg></button><button type="button" class="fv-zb" id="fvZoomOut" title="Verkleinern" aria-label="Verkleinern"><svg class="fv-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><button type="button" class="fv-zb" id="fvZoomIn" title="Vergrössern" aria-label="Vergrössern"><svg class="fv-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" class="fv-zb fv-pg" id="fvPgPrev" title="Vorherige Seite" aria-label="Vorherige Seite"><svg class="fv-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="fv-zb fv-pg" id="fvPgNext" title="Nächste Seite" aria-label="Nächste Seite"><svg class="fv-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></span><button type="button" id="fvClose">Schliessen</button></div></div>
+<div class="file-view" id="fileView" hidden><button type="button" class="fv-whole" id="fvWhole" hidden>Ganzer Plan</button><div class="fv-stage" id="fvStage"></div><div class="fv-bar"><span id="fvName"></span><span class="fv-nav" id="fvNav" hidden><button type="button" id="fvPrev" aria-label="Vorheriger Plan">‹</button><b id="fvPos"></b><button type="button" id="fvNext" aria-label="Nächster Plan">›</button></span><span class="fv-acts"><a id="fvSave" href="#" title="Herunterladen" aria-label="Herunterladen"><span class="fv-t">Speichern</span><svg class="fv-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v12"/><path d="M6.5 10.5 12 16l5.5-5.5"/><path d="M5 20.5h14"/></svg></a><button type="button" id="fvPrint" title="Drucken" aria-label="Drucken"><svg class="fv-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 8.5V4h9v4.5"/><path d="M7.5 17H5a1.5 1.5 0 0 1-1.5-1.5v-5.5A1.5 1.5 0 0 1 5 8.5h14a1.5 1.5 0 0 1 1.5 1.5v5.5A1.5 1.5 0 0 1 19 17h-2.5"/><path d="M7.5 14h9v6h-9z"/></svg></button><button type="button" class="fv-zb" id="fvZoomOut" title="Verkleinern" aria-label="Verkleinern"><svg class="fv-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><button type="button" class="fv-zb" id="fvZoomIn" title="Vergrössern" aria-label="Vergrössern"><svg class="fv-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" class="fv-zb fv-pg" id="fvPgPrev" title="Vorherige Seite" aria-label="Vorherige Seite"><svg class="fv-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="fv-zb fv-pg" id="fvPgNext" title="Nächste Seite" aria-label="Nächste Seite"><svg class="fv-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></span><button type="button" id="fvClose">Schliessen</button><span class="fv-del-wrap"><button type="button" id="fvDel" title="Diesen Bühnenplan löschen" aria-label="Bühnenplan löschen"><svg class="fv-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6.5 7l1 13h9l1-13"/><path d="M10 11v6M14 11v6"/></svg></button><span class="fv-del-ask" id="fvDelAsk" hidden><span>Bühnenplan wirklich löschen?</span><button type="button" class="fv-del-yes" id="fvDelYes">Ja</button><button type="button" class="fv-del-no" id="fvDelNo">Nein</button></span></span></div></div>
 <input type="file" id="bpFile" accept="application/pdf,.pdf" hidden>
 <input type="file" id="fotoCam" class="foto-file" accept="image/*" capture="environment">
 <input type="file" id="fotoPick" class="foto-file" accept="image/*" multiple>
@@ -5126,10 +5140,15 @@
     if(fileView.hidden) return;
     document.getElementById("fvNav").hidden = true;
     fileView.hidden = true;
+    fileView.classList.remove("isbp"); fvDelAsk(false);
     fvStage.innerHTML = "";
     fvStage.classList.remove("pdf");
     bpViewSeq++;
     bpZ = 1; bpPages = []; document.getElementById("fvWhole").hidden = true; fvStage.classList.remove("zoomed");
+  }
+  function fvDelAsk(on){
+    var a = document.getElementById("fvDelAsk"), b = document.getElementById("fvDel");
+    if(a) a.hidden = !on; if(b) b.classList.toggle("on", !!on);
   }
   function bpNavUpdate(f){
     var nav = document.getElementById("fvNav"), many = bpViewList.length > 1 && bpViewList.some(function(x){ return x.id === f.id; });
@@ -5145,6 +5164,7 @@
     var url = bpUrls[f.id];
     if(!url) return;
     setTimeout(function(){ bpNavUpdate(f); }, 0);
+    fileView.classList.add("isbp"); fvDelAsk(false);
     // Desktop (seit v239): alle Pläne in der App-Ansicht, Seite füllt die Fensterhöhe, Klick aufs Gerät = Fotos;
     // nur wenn pdf.js nicht lädt, wie früher im PDF-Betrachter des Browsers
     if(canEmbedPdf){ bpShowPdfJs(f, url, true); return; }
@@ -5549,6 +5569,17 @@
   }
   fileView.addEventListener("click", function(e){
     if(e.target.closest("#fvSave")) return;
+    if(e.target.closest("#fvDel")){
+      if(prodBlocked()){ lockedHint(true); return; }
+      fvDelAsk(document.getElementById("fvDelAsk").hidden); return;
+    }
+    if(e.target.closest("#fvDelNo")){ fvDelAsk(false); return; }
+    if(e.target.closest("#fvDelYes")){
+      var cur = bpViewList[bpViewIdx]; fvDelAsk(false);
+      if(!cur) return;
+      closeFileView(); bpRemove(cur.id); return;
+    }
+    if(!e.target.closest("#fvDelAsk")) fvDelAsk(false);
     if(e.target.closest("#fvPrev")){ bpStep(-1); return; }
     if(e.target.closest("#fvNext")){ bpStep(1); return; }
     if(e.target.closest("#fvPrint")){ bpPrint(); return; }
@@ -8382,7 +8413,11 @@
     if(b.dataset.colAction === "add") addCue();
     else if(b.dataset.colAction === "export") exportExcel(b);
     else if(b.dataset.colAction === "print") printView([currentArt]);
-    else if(b.dataset.colAction === "bp"){ bpPopOpen = !bpPopOpen; bpConfirm = false; renderBpHead(); }
+    else if(b.dataset.colAction === "bp"){
+      var bl = bpList(currentProd());
+      if(bl.length === 1 && !bpPopOpen){ bpView(bl[0].id); return; }   // v287: wie am Handy – ein Plan geht sofort auf (weitere Pläne: PDF auf BP ziehen)
+      bpPopOpen = !bpPopOpen; bpConfirm = false; renderBpHead();
+    }
     else if(b.dataset.colAction === "doc"){ var dc = b.closest(".art-col"); if(dc) openDocDlg(dc.dataset.art); }
     else if(b.dataset.colAction === "foto"){ bpPopOpen = false; bpConfirm = false; renderBpHead(); fotoTap(); }
   });
